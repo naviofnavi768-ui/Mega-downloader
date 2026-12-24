@@ -64,6 +64,9 @@ data class DownloadItem(
     val isActive: Boolean
         get() = state == ItemState.DOWNLOADING || state == ItemState.CHECKING || state == ItemState.EXTRACTING
 
+    /** 멈춰 있지만 사용자가 원하면 받을 수 있는지. 오류가 난 것은 뺀다. */
+    val isLeft: Boolean get() = state == ItemState.QUEUED || state == ItemState.PAUSED
+
     val displayName: String get() = name ?: link.id
 
     companion object {

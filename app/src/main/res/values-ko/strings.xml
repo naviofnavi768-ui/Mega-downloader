@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱 -->
+    <string name="app_name">메가 다운로더</string>
+    <string name="process_text">메가 다운로더로 받기</string>
+
+    <!-- 버튼과 메뉴 -->
+    <string name="action_add">추가</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_change">변경</string>
+    <string name="action_clear">지우기</string>
+    <string name="action_clear_completed">완료된 항목 정리</string>
+    <string name="action_clear_selection">선택 해제</string>
+    <string name="action_convert">변환</string>
+    <string name="action_copy">복사</string>
+    <string name="action_copy_link">링크 복사</string>
+    <string name="action_copy_links">링크 복사</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_download">다운로드</string>
+    <string name="action_download_again">다시 받기</string>
+    <string name="action_edit">편집</string>
+    <string name="action_extract">압축 풀기</string>
+    <string name="action_force">지금 바로 받기</string>
+    <string name="action_force_help">동시 다운로드 수와 순서를 무시하고 받습니다</string>
+    <string name="action_more">더보기</string>
+    <string name="action_open">열기</string>
+    <string name="action_open_container">DLC·텍스트 파일 열기</string>
+    <string name="action_open_elsewhere">다른 앱으로 재생</string>
+    <string name="action_open_folder">폴더 열기</string>
+    <string name="action_open_settings">설정 열기</string>
+    <string name="action_paste">붙여넣기</string>
+    <string name="action_paste_link">복사한 링크 붙여넣기</string>
+    <string name="action_pause">일시정지</string>
+    <string name="action_pause_all">모두 일시정지</string>
+    <string name="action_play_online">받지 않고 재생</string>
+    <string name="action_reset">기본값</string>
+    <string name="action_restart">처음부터 다시 받기</string>
+    <string name="action_restart_help">받다 만 데이터를 버립니다. 완성된 파일은 지우지 않습니다.</string>
+    <string name="action_resume">이어받기</string>
+    <string name="action_retry">다시 시도</string>
+    <string name="action_retry_now">지금 다시 시도</string>
+    <string name="action_save">저장</string>
+    <string name="action_select">선택</string>
+    <string name="action_select_all">모두 선택</string>
+    <string name="action_send">보내기</string>
+    <string name="action_share">공유</string>
+    <string name="action_share_address">다른 기기에서 재생</string>
+    <string name="action_speed_limit">속도 제한</string>
+    <string name="action_start">시작</string>
+    <string name="action_start_all">모두 시작</string>
+    <string name="action_stop">중지</string>
+    <string name="action_turn_off">끄기</string>
+    <string name="action_unlock">풀기</string>
+    <string name="action_use_anyway">그대로 쓰기</string>
+    <string name="action_add_to_library">보관함에 추가</string>
+
+    <!-- 형식 -->
+    <string name="per_second">%1$s/s</string>
+    <string name="amount_of">%1$s / %2$s</string>
+    <string name="time_left">%1$s 남음</string>
+    <string name="duration_days">%1$d일 %2$d시간</string>
+    <string name="duration_hours">%1$d시간 %2$d분</string>
+    <string name="duration_minutes">%1$d분 %2$d초</string>
+    <string name="duration_seconds">%1$d초</string>
+    <string name="duration_long">100일 이상</string>
+    <string name="retry_at">%1$s에 다시 시도</string>
+    <string name="completed_of">%2$d개 중 %1$d개 완료</string>
+    <string name="free_space">남은 공간 %1$s</string>
+
+    <!-- 항목의 상태 -->
+    <string name="state_queued">대기 중</string>
+    <string name="state_reading">링크 확인 중</string>
+    <string name="state_connecting">연결 중</string>
+    <string name="state_paused">일시정지</string>
+    <string name="state_checking">무결성 확인 중</string>
+    <string name="state_extracting">압축 푸는 중</string>
+    <string name="state_completed">완료</string>
+    <string name="state_expanded">펼쳐짐</string>
+    <string name="state_collapsed">접힘</string>
+    <string name="extract_done">압축 풀림</string>
+    <string name="extract_again">이미 풀었습니다. 새 폴더에 한 번 더 풉니다.</string>
+    <string name="extract_wrong_password">압축 암호가 맞지 않음</string>
+    <string name="extract_unsupported">지원하지 않는 압축 형식</string>
+    <string name="extract_failed">압축을 풀지 못함</string>
+
+    <!-- 전체 상태 -->
+    <string name="status_preparing">다운로드 준비 중</string>
+    <string name="status_network">연결을 기다리는 중</string>
+    <string name="status_network_detail">연결되면 저절로 이어받습니다</string>
+    <string name="status_wifi_detail">Wi-Fi에서만 받도록 설정했습니다. Wi-Fi에 연결되면 이어받습니다.</string>
+    <string name="status_quota">MEGA 전송 한도 초과</string>
+    <string name="status_quota_detail">MEGA가 무료 전송량을 제한했습니다. %1$s에 다시 시도합니다.</string>
+    <string name="status_retry">다시 시도하기를 기다리는 중</string>
+    <string name="status_stopped">다운로드가 멈춰 있습니다</string>
+    <string name="status_streaming">스트리밍 중</string>
+    <string name="status_streaming_detail">켜져 있는 동안 다른 앱이나 기기에서 재생할 수 있습니다</string>
+    <string name="status_web">웹 원격 제어가 켜져 있음</string>
+
+    <!-- 오류 -->
+    <string name="error_network">연결할 수 없음</string>
+    <string name="error_quota">MEGA 전송 한도 초과</string>
+    <string name="error_rate_limited">MEGA에 요청이 너무 많음</string>
+    <string name="error_unavailable">파일을 잠시 쓸 수 없음</string>
+    <string name="error_server">MEGA 서버 오류</string>
+    <string name="error_not_found">파일을 찾을 수 없음</string>
+    <string name="error_blocked">차단된 링크</string>
+    <string name="error_folder_empty">빈 폴더</string>
+    <string name="error_access">접근이 거부됨</string>
+    <string name="error_key_missing">링크에 키가 없음</string>
+    <string name="error_key_invalid">링크의 키가 맞지 않음</string>
+    <string name="error_storage_full">저장 공간 부족</string>
+    <string name="error_storage">파일을 저장할 수 없음</string>
+    <string name="error_integrity">손상된 파일</string>
+    <string name="error_unsupported">지원하지 않음</string>
+    <string name="error_unknown">알 수 없는 오류</string>
+    <string name="advice_quota">기다리거나 다른 네트워크에서 이어받으세요. 한도는 인터넷 주소마다 따로 셉니다.</string>
+    <string name="advice_not_found">올린 사람이 파일을 지웠거나 링크를 껐을 수 있습니다.</string>
+    <string name="advice_key"># 뒤까지 링크 전체를 다시 복사해서 추가하세요.</string>
+    <string name="advice_storage_full">공간을 비우거나 다른 폴더를 고른 뒤 다시 시도하세요.</string>
+    <string name="advice_storage">폴더가 그대로 있는지, 이 앱이 쓸 수 있는 곳인지 확인하세요.</string>
+    <string name="advice_integrity">원본과 내용이 다릅니다. 대부분 다시 받으면 해결됩니다.</string>
+
+    <!-- 다운로드 목록 -->
+    <string name="welcome_title">받을 파일이 없습니다</string>
+    <string name="welcome_text">MEGA 링크를 복사해서 추가하거나, 브라우저에서 링크를 이 앱으로 공유하세요.</string>
+    <string name="clipboard_no_link">클립보드에 MEGA 링크가 없습니다</string>
+    <string name="clipboard_empty">클립보드가 비어 있습니다</string>
+    <string name="order">순서</string>
+    <string name="move_top">맨 위로</string>
+    <string name="move_up">위로</string>
+    <string name="move_down">아래로</string>
+    <string name="move_bottom">맨 아래로</string>
+    <string name="fact_size">크기</string>
+    <string name="fact_file">파일</string>
+    <string name="fact_completed">완료한 시각</string>
+    <string name="delete_title">목록에서 삭제할까요?</string>
+    <string name="delete_partial">받다 만 파일도 함께 지워집니다.</string>
+    <string name="speed_limit_each">파일마다 따로 적용됩니다</string>
+    <string name="speed_limit_help">0이거나 비워 두면 제한하지 않습니다.</string>
+    <string name="kilobytes_per_second">초당 KB</string>
+    <string name="unlimited">제한 없음</string>
+    <string name="number_invalid">올바른 숫자를 입력하세요</string>
+    <string name="no_app_for_file">이 파일을 열 수 있는 앱이 없습니다</string>
+    <string name="no_app_for_folder">이 폴더를 열 수 있는 앱이 없습니다</string>
+    <string name="file_missing">파일이 없습니다. 옮겼거나 지운 것 같습니다.</string>
+    <string name="copied">복사했습니다</string>
+    <string name="saved">저장했습니다</string>
+    <string name="save_failed">저장하지 못했습니다</string>
+    <string name="file_unreadable">파일을 읽을 수 없습니다</string>
+
+    <!-- 링크 추가와 묶음 설정 -->
+    <string name="add_title">링크 추가</string>
+    <string name="links">링크</string>
+    <string name="links_placeholder">https://mega.nz/file/…</string>
+    <string name="links_help">링크를 여러 개 넣어도 됩니다. 섞여 있는 다른 글은 무시합니다.</string>
+    <string name="links_not_found">MEGA 링크를 찾지 못했습니다</string>
+    <string name="links_without_key">키가 없거나 잘린 링크가 %1$d개 있습니다. # 뒤까지 링크 전체를 복사하세요.</string>
+    <string name="package_name">이름 (선택)</string>
+    <string name="package_name_help">비워 두면 파일이나 폴더 이름을 씁니다</string>
+    <string name="package_settings">저장 위치와 압축 설정</string>
+    <string name="package_settings_help">이름, 저장 위치, 압축 풀기, 암호</string>
+    <string name="save_to">저장 위치</string>
+    <string name="move_note">이미 받기 시작한 파일은 원래 위치에 남습니다.</string>
+    <string name="make_folder">폴더 만들기</string>
+    <string name="make_folder_help">함께 추가한 파일을 이름과 같은 폴더에 모읍니다</string>
+    <string name="extract_after">다 받으면 압축 풀기</string>
+    <string name="extract_after_help">ZIP, RAR, 7Z, TAR과 분할 압축</string>
+    <string name="archive_password">압축 암호</string>
+    <string name="archive_password_help">암호가 없으면 비워 두세요</string>
+    <string name="start_now">바로 시작</string>
+    <string name="start_now_help">기다리던 다른 다운로드도 함께 시작됩니다</string>
+    <string name="locked_title">암호가 걸린 링크</string>
+    <string name="locked_text">링크와 함께 받은 암호를 입력하세요.</string>
+    <string name="locked_unsupported">읽을 수 없는 암호 링크입니다</string>
+    <string name="password">암호</string>
+    <string name="password_wrong">암호가 맞지 않습니다</string>
+    <string name="password_show">암호 보기</string>
+    <string name="password_hide">암호 가리기</string>
+    <string name="dlc_title">DLC 파일을 dcrypt.it로 보낼까요?</string>
+    <string name="dlc_text">DLC 파일은 외부 서비스에서만 풀 수 있습니다. 이 파일의 내용을 dcrypt.it로 보내 안에 든 링크를 받아옵니다.</string>
+    <string name="container_malformed">링크 모음이 손상되었거나 알 수 없는 형식입니다</string>
+    <string name="container_account_required">이 서버의 계정이 필요합니다: %1$s. 설정의 ELC 계정에 추가하세요.</string>
+    <string name="container_refused">서버가 링크 모음을 여는 것을 거절했습니다</string>
+    <string name="container_network">링크 모음을 여는 서버에 연결할 수 없습니다</string>
+
+    <!-- 폴더와 권한 -->
+    <string name="storage_internal">내부 저장소</string>
+    <string name="directory_no_picker">이 기기에는 폴더를 고르는 화면이 없습니다</string>
+    <string name="directory_unsupported">그곳에는 저장할 수 없습니다. 기기 안의 폴더를 고르세요.</string>
+    <string name="directory_not_writable">그 폴더에는 저장할 수 없습니다</string>
+    <string name="full_access_title">모든 파일에 대한 접근</string>
+    <string name="full_access_reason">‘%1$s’에 저장하려면 이 권한이 필요합니다. Download 폴더 안이라면 권한 없이도 저장할 수 있습니다.</string>
+    <string name="full_access_help">Download 폴더 밖에 저장할 때만 필요합니다</string>
+
+    <!-- 재생 -->
+    <string name="play_choose">재생할 파일 고르기</string>
+    <string name="play_nothing">이 폴더에는 재생할 수 있는 파일이 없습니다</string>
+    <string name="play_failed">재생할 수 없습니다. 이 기기가 지원하지 않는 형식일 수 있습니다.</string>
+
+    <!-- 보관함 -->
+    <string name="library_title">보관함</string>
+    <string name="library_add">보관함에 추가</string>
+    <string name="library_add_help">이름은 MEGA에서 가져옵니다.</string>
+    <string name="library_already">이미 보관함에 있습니다</string>
+    <string name="library_empty">보관함이 비어 있습니다</string>
+    <string name="library_empty_help">나중에 받거나 볼 링크를 모아 두세요. Windows용에서 내보낸 보관함 파일도 가져올 수 있습니다.</string>
+    <string name="library_delete_title">보관함에서 삭제할까요?</string>
+    <string name="library_import">가져오기</string>
+    <string name="library_export">내보내기</string>
+    <string name="library_export_help">Windows용에서도 읽을 수 있는 파일로 저장합니다.</string>
+    <string name="library_hide_links">링크 주소 숨기기</string>
+    <string name="library_hide_links_help">가져간 사람이 받을 수는 있지만 주소는 보지 못합니다</string>
+    <string name="library_not_format">보관함 파일이 아닙니다</string>
+    <string name="search">검색</string>
+    <string name="search_nothing">찾는 항목이 없습니다</string>
+    <string name="entry_name">이름</string>
+    <string name="entry_description">설명</string>
+    <string name="entry_comments">메모</string>
+
+    <!-- 도구 -->
+    <string name="tools_title">링크 도구</string>
+    <string name="tool_encode">링크 인코딩</string>
+    <string name="tool_encode_help">MEGA 링크를 MegaDownloader에서만 열리는 mega://enc2 링크로 바꿉니다. 주소를 가리는 용도일 뿐 강한 암호화는 아닙니다.</string>
+    <string name="tool_elc">ELC 만들기</string>
+    <string name="tool_elc_help">여러 링크를 하나로 묶습니다. 계정을 고르면 그 서버가 허락한 사람만 열 수 있습니다.</string>
+    <string name="tool_nothing">변환할 수 없는 링크입니다</string>
+    <string name="tool_result">결과</string>
+
+    <!-- 기록 -->
+    <string name="log_title">기록</string>
+    <string name="log_only_problems">문제만 보기</string>
+    <string name="log_empty">기록이 없습니다</string>
+
+    <!-- 설정 -->
+    <string name="settings_title">설정</string>
+    <string name="section_downloads">다운로드</string>
+    <string name="max_downloads">동시에 받을 파일 수</string>
+    <string name="connections_per_file">파일마다 연결 수</string>
+    <string name="connections_help">늘리면 더 빨라질 수 있습니다</string>
+    <string name="decrease">%1$s 줄이기</string>
+    <string name="increase">%1$s 늘리기</string>
+    <string name="total_speed_limit">전체 속도 제한</string>
+    <string name="verify_integrity">무결성 확인</string>
+    <string name="verify_integrity_help">다 받은 파일이 원본과 같은지 확인합니다</string>
+    <string name="start_on_launch">앱을 열면 이어받기</string>
+    <string name="start_on_launch_help">지난번에 받던 중이었을 때만 이어받습니다</string>
+    <string name="resume_after_boot">기기를 다시 켜면 이어받기</string>
+    <string name="retry_errors">자동으로 다시 시도</string>
+    <string name="retry_errors_help">연결이 끊기는 것처럼 잠깐 생긴 문제일 때</string>
+    <string name="retry_interval">다시 시도하는 간격</string>
+    <string name="retry_interval_help">1분에서 시작해 두 배씩, 이 값까지 늘어납니다.</string>
+    <string name="unit_minutes">분</string>
+    <string name="section_network">네트워크</string>
+    <string name="wifi_only">Wi-Fi에서만 받기</string>
+    <string name="wifi_only_help">모바일 데이터처럼 요금이 드는 연결에서는 기다립니다</string>
+    <string name="proxy">HTTP 프록시</string>
+    <string name="proxy_help">MEGA를 비롯한 모든 외부 연결에 씁니다.</string>
+    <string name="proxy_use">프록시 사용</string>
+    <string name="proxy_host">주소</string>
+    <string name="proxy_user">사용자 이름 (선택)</string>
+    <string name="port">포트</string>
+    <string name="port_invalid">%1$d에서 %2$d 사이의 숫자를 입력하세요</string>
+    <string name="port_taken">스트리밍과 웹 원격 제어의 포트가 서로 달라야 합니다</string>
+    <string name="not_used">사용 안 함</string>
+    <string name="section_archives">압축 파일</string>
+    <string name="extract_default">항상 압축 풀기</string>
+    <string name="extract_default_help">링크를 추가할 때의 기본값입니다. 그때마다 바꿀 수 있습니다.</string>
+    <string name="delete_archives">압축을 푼 뒤 원본 삭제</string>
+    <string name="delete_archives_help">문제없이 다 풀었을 때만 지웁니다</string>
+    <string name="section_look">화면과 알림</string>
+    <string name="theme">테마</string>
+    <string name="theme_system">시스템 설정과 같게</string>
+    <string name="theme_light">밝게</string>
+    <string name="theme_dark">어둡게</string>
+    <string name="dynamic_color">배경화면 색 사용</string>
+    <string name="dynamic_color_help">기기의 테마 색에 맞춥니다</string>
+    <string name="watch_clipboard">클립보드에서 링크 찾기</string>
+    <string name="watch_clipboard_help">앱을 열었을 때 복사해 둔 MEGA 링크가 있으면 추가할지 묻습니다</string>
+    <string name="notify_complete">모두 받으면 알림</string>
+    <string name="section_streaming">스트리밍</string>
+    <string name="stream_lan">다른 기기에서 재생 허용</string>
+    <string name="stream_lan_help">같은 네트워크의 기기에 재생 주소를 알려 주면 그 기기에서도 볼 수 있습니다</string>
+    <string name="stream_port_help">이미 쓰이고 있으면 다른 포트를 저절로 씁니다.</string>
+    <string name="section_web">웹 원격 제어</string>
+    <string name="web_enable">브라우저에서 조작하기</string>
+    <string name="web_help">같은 네트워크의 컴퓨터에서 다운로드를 관리합니다. 연결이 암호화되지 않으므로 믿을 수 있는 네트워크에서만 켜세요.</string>
+    <string name="web_address">접속 주소</string>
+    <string name="web_no_network">Wi-Fi에 연결하면 쓸 수 있습니다</string>
+    <string name="web_failed">켤 수 없습니다</string>
+    <string name="web_failed_help">다른 앱이 포트를 쓰고 있을 수 있습니다. 포트를 바꿔 보세요.</string>
+    <string name="web_password">로그인 비밀번호</string>
+    <string name="web_password_help">브라우저에서 로그인할 때 입력합니다.</string>
+    <string name="password_short">%1$d자 이상이어야 합니다</string>
+    <string name="web_session">자동 로그아웃</string>
+    <string name="web_session_help">이 시간 동안 조작이 없으면 로그아웃합니다. 0이면 로그아웃하지 않습니다.</string>
+    <string name="web_session_never">안 함</string>
+    <string name="not_set">정하지 않음</string>
+    <string name="is_set">정해 둠</string>
+    <string name="section_elc">ELC 계정</string>
+    <string name="elc_help">사이트에서 만든 ELC 링크를 열 때 필요합니다</string>
+    <string name="elc_add">계정 추가</string>
+    <string name="elc_account">ELC 계정</string>
+    <string name="elc_no_account">없음: 누구나 열 수 있음</string>
+    <string name="elc_url">서버 주소</string>
+    <string name="elc_url_help">mega://configelc? 링크를 붙여 넣으면 모두 채워집니다</string>
+    <string name="elc_https_only">https:// 주소만 쓸 수 있습니다</string>
+    <string name="elc_alias">표시할 이름</string>
+    <string name="elc_user">사용자 이름</string>
+    <string name="elc_key">API 키</string>
+    <string name="section_system">시스템</string>
+    <string name="battery">배터리 최적화</string>
+    <string name="battery_free">이 앱은 제외되어 있습니다</string>
+    <string name="battery_limited">화면이 꺼지면 다운로드가 멈출 수 있습니다. 눌러서 이 앱을 제외하세요.</string>
+    <string name="notifications">알림</string>
+    <string name="notifications_denied">꺼져 있어 앱 밖에서는 진행 상황이 보이지 않습니다.</string>
+    <string name="allowed">허용됨</string>
+    <string name="open_links">MEGA 링크를 이 앱으로 열기</string>
+    <string name="open_links_help">‘지원되는 웹 주소’에서 mega.nz를 켜세요</string>
+    <string name="no_such_settings">이 기기에는 해당 설정 화면이 없습니다</string>
+
+    <!-- 알림 -->
+    <string name="channel_progress">다운로드 진행 상황</string>
+    <string name="channel_result">다운로드 완료</string>
+    <string name="finished_title">다운로드 완료</string>
+    <string name="finished_failed_title">다운로드 실패</string>
+
+    <!-- 정보 -->
+    <string name="about_title">정보</string>
+    <string name="about_version">버전 %1$s</string>
+    <string name="about_text">Andres Soliño가 만든 Windows 프로그램 MegaDownloader를 안드로이드에서 쓸 수 있게 새로 만든 앱입니다. 원본의 코드는 쓰지 않았습니다.</string>
+    <string name="about_unofficial">비공식 앱이며 MEGA나 원본 제작자와 관련이 없습니다. 받을 권리가 있는 파일만 받으세요.</string>
+    <string name="about_libraries">오픈소스 구성 요소</string>
+    <string name="about_unrar">RAR 압축 해제 코드는 RAR(WinRAR) 호환 압축 프로그램을 만드는 데 쓸 수 없습니다.</string>
+
+    <!-- 개수에 따라 달라지는 글 -->
+    <plurals name="clipboard_found">
+        <item quantity="other">클립보드에 MEGA 링크가 %1$d개 있습니다</item>
+    </plurals>
+    <plurals name="connections">
+        <item quantity="other">연결 %1$d개</item>
+    </plurals>
+    <plurals name="delete_files">
+        <item quantity="other">완성된 파일 %1$d개도 저장소에서 삭제</item>
+    </plurals>
+    <plurals name="delete_items">
+        <item quantity="other">항목 %1$d개</item>
+    </plurals>
+    <plurals name="duplicates_skipped">
+        <item quantity="other">이미 목록에 있는 링크 %1$d개는 넣지 않았습니다</item>
+    </plurals>
+    <plurals name="failed_count">
+        <item quantity="other">%1$d개 실패</item>
+    </plurals>
+    <plurals name="finished_count">
+        <item quantity="other">파일 %1$d개를 받았습니다</item>
+    </plurals>
+    <plurals name="found_containers">
+        <item quantity="other">링크 모음 %1$d개</item>
+    </plurals>
+    <plurals name="found_files">
+        <item quantity="other">파일 %1$d개</item>
+    </plurals>
+    <plurals name="found_folders">
+        <item quantity="other">폴더 %1$d개</item>
+    </plurals>
+    <plurals name="found_locked">
+        <item quantity="other">암호가 걸린 링크 %1$d개</item>
+    </plurals>
+    <plurals name="library_added">
+        <item quantity="other">보관함에 %1$d개를 추가했습니다</item>
+    </plurals>
+    <plurals name="links_added">
+        <item quantity="other">링크 %1$d개를 추가했습니다</item>
+    </plurals>
+    <plurals name="links_hidden">
+        <item quantity="other">주소가 숨겨진 링크 %1$d개는 복사하지 않았습니다</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="other">%1$d분</item>
+    </plurals>
+    <plurals name="minutes_at_most">
+        <item quantity="other">최대 %1$d분</item>
+    </plurals>
+    <plurals name="notification_downloading">
+        <item quantity="other">파일 %1$d개 받는 중</item>
+    </plurals>
+    <plurals name="remaining_count">
+        <item quantity="other">파일 %1$d개 남음</item>
+    </plurals>
+    <plurals name="selected_count">
+        <item quantity="other">%1$d개 선택됨</item>
+    </plurals>
+    <plurals name="waiting_count">
+        <item quantity="other">%1$d개 대기</item>
+    </plurals>
+</resources>

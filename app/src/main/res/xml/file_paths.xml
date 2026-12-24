@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:tools="http://schemas.android.com/tools">
+    <!-- 저장 폴더로 SD 카드를 고를 수도 있어 범위를 좁힐 수 없다. 주소는 파일을 열 때 하나씩만 허락한다. -->
+    <root-path
+        name="files"
+        path="/storage/"
+        tools:ignore="RootPath" />
+    <cache-path
+        name="shared"
+        path="shared/" />
+</paths>

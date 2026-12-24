@@ -237,7 +237,7 @@ class DownloadQueue(
                         error = null,
                         forced = false,
                         // 연결이 다 정리되기 전에도 화면의 받은 양이 되돌아가지 않게 한다.
-                        downloaded = downloads[item.id]?.transfer?.received?.get() ?: item.downloaded,
+                        downloaded = downloads[item.id]?.transfer?.segments?.downloaded ?: item.downloaded,
                     )
                 else -> item
             }

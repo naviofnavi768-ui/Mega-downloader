@@ -130,5 +130,7 @@ class LinkParserTest {
         )) {
             assertEquals(link, LinkParser.parseOne(link.toUrl()))
         }
+        val mixed = listOf(ParsedLink.Mega(file), ParsedLink.Elc("AbC-_9"), ParsedLink.Protected("AgHwRk"))
+        assertEquals(mixed, LinkParser.extract(mixed.joinToString("\n") { it.toText() }))
     }
 }

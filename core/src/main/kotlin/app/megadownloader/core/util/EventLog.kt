@@ -3,6 +3,7 @@ package app.megadownloader.core.util
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +27,12 @@ class EventLog(private val file: File? = null, private val clock: () -> Long = S
     fun warn(message: String) = add(Level.WARN, message)
     fun error(message: String, cause: Throwable? = null) =
         add(Level.ERROR, if (cause == null) message else "$message: $cause")
+
+    /** 앱이 곧 죽을 때 부른다. 파일에 남을 때까지 잠깐 기다린다. */
+    fun fatal(message: String, cause: Throwable) {
+        error(message + "\n" + cause.stackTraceToString())
+        runCatching { writer?.submit {}?.get(2, TimeUnit.SECONDS) }
+    }
 
     fun clear() {
         state.value = emptyList()

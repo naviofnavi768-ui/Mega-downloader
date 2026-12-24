@@ -64,11 +64,20 @@ data class MegaLink(
 
 /** 텍스트에서 찾아낸 항목. 바로 받을 수 있는 링크와 한 번 더 풀어야 하는 링크를 구분한다. */
 sealed interface ParsedLink {
-    data class Mega(val link: MegaLink) : ParsedLink
+    /** [LinkParser]가 다시 알아볼 수 있는 글. */
+    fun toText(): String
+
+    data class Mega(val link: MegaLink) : ParsedLink {
+        override fun toText() = link.toUrl()
+    }
 
     /** 여러 링크를 담은 `mega://elc?` 컨테이너. */
-    data class Elc(val payload: String) : ParsedLink
+    data class Elc(val payload: String) : ParsedLink {
+        override fun toText() = "mega://elc?$payload"
+    }
 
     /** 비밀번호로 보호된 공식 링크(`mega.nz/#P!...`). */
-    data class Protected(val payload: String) : ParsedLink
+    data class Protected(val payload: String) : ParsedLink {
+        override fun toText() = "https://mega.nz/#P!$payload"
+    }
 }

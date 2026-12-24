@@ -1,0 +1,417 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱 -->
+    <string name="app_name">MegaDownloader</string>
+    <string name="process_text">Add to MegaDownloader</string>
+
+    <!-- 버튼과 메뉴 -->
+    <string name="action_add">Add</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_change">Change</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_clear_completed">Clear completed</string>
+    <string name="action_clear_selection">Clear selection</string>
+    <string name="action_convert">Convert</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_copy_link">Copy link</string>
+    <string name="action_copy_links">Copy links</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_download">Download</string>
+    <string name="action_download_again">Download again</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_extract">Extract archive</string>
+    <string name="action_force">Start now</string>
+    <string name="action_force_help">Ignores the download limit and the order</string>
+    <string name="action_more">More options</string>
+    <string name="action_open">Open</string>
+    <string name="action_open_container">Open DLC/text file</string>
+    <string name="action_open_elsewhere">Play in another app</string>
+    <string name="action_open_folder">Open folder</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_paste">Paste</string>
+    <string name="action_paste_link">Paste copied link</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_pause_all">Pause all</string>
+    <string name="action_play_online">Play without downloading</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_restart">Start over</string>
+    <string name="action_restart_help">Discards the partial download. Finished files are kept.</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_retry_now">Retry now</string>
+    <string name="action_save">Save</string>
+    <string name="action_select">Select</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_send">Send</string>
+    <string name="action_share">Share</string>
+    <string name="action_share_address">Play on another device</string>
+    <string name="action_speed_limit">Speed limit</string>
+    <string name="action_start">Start</string>
+    <string name="action_start_all">Start all</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_turn_off">Turn off</string>
+    <string name="action_unlock">Unlock</string>
+    <string name="action_use_anyway">Use anyway</string>
+    <string name="action_add_to_library">Add to library</string>
+
+    <!-- 형식 -->
+    <string name="per_second">%1$s/s</string>
+    <string name="amount_of">%1$s / %2$s</string>
+    <string name="time_left">%1$s left</string>
+    <string name="duration_days">%1$dd %2$dh</string>
+    <string name="duration_hours">%1$dh %2$dm</string>
+    <string name="duration_minutes">%1$dm %2$ds</string>
+    <string name="duration_seconds">%1$ds</string>
+    <string name="duration_long">over 100 days</string>
+    <string name="retry_at">Retrying at %1$s</string>
+    <string name="completed_of">%1$d of %2$d files</string>
+    <string name="free_space">%1$s free</string>
+
+    <!-- 항목의 상태 -->
+    <string name="state_queued">Queued</string>
+    <string name="state_reading">Reading link</string>
+    <string name="state_connecting">Connecting</string>
+    <string name="state_paused">Paused</string>
+    <string name="state_checking">Verifying</string>
+    <string name="state_extracting">Extracting</string>
+    <string name="state_completed">Completed</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <string name="extract_done">Extracted</string>
+    <string name="extract_again">Already extracted. Extracts it once more into a new folder.</string>
+    <string name="extract_wrong_password">Wrong archive password</string>
+    <string name="extract_unsupported">Unsupported archive type</string>
+    <string name="extract_failed">Extraction failed</string>
+
+    <!-- 전체 상태 -->
+    <string name="status_preparing">Preparing</string>
+    <string name="status_network">Waiting for a connection</string>
+    <string name="status_network_detail">Continues by itself once connected</string>
+    <string name="status_wifi_detail">Set to download on Wi-Fi only. Continues once connected to Wi-Fi.</string>
+    <string name="status_quota">MEGA transfer quota exceeded</string>
+    <string name="status_quota_detail">MEGA limits how much you can download for free. Retrying at %1$s.</string>
+    <string name="status_retry">Waiting to retry</string>
+    <string name="status_stopped">Downloads are paused</string>
+    <string name="status_streaming">Streaming</string>
+    <string name="status_streaming_detail">Another app or device can play the file while this is on</string>
+    <string name="status_web">Web remote control is on</string>
+
+    <!-- 오류 -->
+    <string name="error_network">Connection problem</string>
+    <string name="error_quota">MEGA transfer quota exceeded</string>
+    <string name="error_rate_limited">Too many requests to MEGA</string>
+    <string name="error_unavailable">File temporarily unavailable</string>
+    <string name="error_server">MEGA server error</string>
+    <string name="error_not_found">File not found</string>
+    <string name="error_blocked">Link was taken down</string>
+    <string name="error_folder_empty">Folder is empty</string>
+    <string name="error_access">Access denied</string>
+    <string name="error_key_missing">Link has no key</string>
+    <string name="error_key_invalid">Link key is wrong</string>
+    <string name="error_storage_full">Not enough space</string>
+    <string name="error_storage">Could not write the file</string>
+    <string name="error_integrity">File is damaged</string>
+    <string name="error_unsupported">Not supported</string>
+    <string name="error_unknown">Unexpected error</string>
+    <string name="advice_quota">Wait, or continue on another network. The quota is counted per internet address.</string>
+    <string name="advice_not_found">The owner may have deleted the file or turned off the link.</string>
+    <string name="advice_key">Copy the whole link again, including everything after the # sign, and add it once more.</string>
+    <string name="advice_storage_full">Free up some space or choose another folder, then retry.</string>
+    <string name="advice_storage">Check that the folder still exists and that this app may write to it.</string>
+    <string name="advice_integrity">The content does not match the original. Downloading again usually fixes it.</string>
+
+    <!-- 다운로드 목록 -->
+    <string name="welcome_title">Nothing to download yet</string>
+    <string name="welcome_text">Copy a MEGA link and add it here, or share the link to this app from your browser.</string>
+    <string name="clipboard_no_link">There is no MEGA link on the clipboard</string>
+    <string name="clipboard_empty">The clipboard is empty</string>
+    <string name="order">Order</string>
+    <string name="move_top">Move to top</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="move_bottom">Move to bottom</string>
+    <string name="fact_size">Size</string>
+    <string name="fact_file">File</string>
+    <string name="fact_completed">Completed at</string>
+    <string name="delete_title">Remove from the list?</string>
+    <string name="delete_partial">Partial downloads are deleted as well.</string>
+    <string name="speed_limit_each">Applies to each file separately</string>
+    <string name="speed_limit_help">0 or empty means no limit.</string>
+    <string name="kilobytes_per_second">KB per second</string>
+    <string name="unlimited">No limit</string>
+    <string name="number_invalid">Enter a valid number</string>
+    <string name="no_app_for_file">No app can open this file</string>
+    <string name="no_app_for_folder">No app can open this folder</string>
+    <string name="file_missing">The file is gone. It may have been moved or deleted.</string>
+    <string name="copied">Copied</string>
+    <string name="saved">Saved</string>
+    <string name="save_failed">Could not save</string>
+    <string name="file_unreadable">Could not read the file</string>
+
+    <!-- 링크 추가와 묶음 설정 -->
+    <string name="add_title">Add links</string>
+    <string name="links">Links</string>
+    <string name="links_placeholder">https://mega.nz/file/…</string>
+    <string name="links_help">Paste one or more links. Other text around them is ignored.</string>
+    <string name="links_not_found">No MEGA link found</string>
+    <string name="links_without_key">Links without a usable key: %1$d. Copy the whole link, including the part after #.</string>
+    <string name="package_name">Name (optional)</string>
+    <string name="package_name_help">If empty, the file or folder name is used</string>
+    <string name="package_settings">Folder and archive settings</string>
+    <string name="package_settings_help">Name, folder, extraction and password</string>
+    <string name="save_to">Save to</string>
+    <string name="move_note">Files that have already started stay where they are.</string>
+    <string name="make_folder">Create a folder</string>
+    <string name="make_folder_help">Files added together go into a folder with the name above</string>
+    <string name="extract_after">Extract archives when done</string>
+    <string name="extract_after_help">ZIP, RAR, 7Z, TAR and split archives</string>
+    <string name="archive_password">Archive password</string>
+    <string name="archive_password_help">Leave empty if there is none</string>
+    <string name="start_now">Start right away</string>
+    <string name="start_now_help">Other waiting downloads start too</string>
+    <string name="locked_title">Password-protected link</string>
+    <string name="locked_text">Enter the password you received with the link.</string>
+    <string name="locked_unsupported">This password-protected link cannot be read</string>
+    <string name="password">Password</string>
+    <string name="password_wrong">Wrong password</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
+    <string name="dlc_title">Send the DLC file to dcrypt.it?</string>
+    <string name="dlc_text">DLC files can only be opened by an outside service. The content of this file will be sent to dcrypt.it, which returns the links inside.</string>
+    <string name="container_malformed">The link container is damaged or of an unknown type</string>
+    <string name="container_account_required">An account on this server is needed: %1$s. Add it under Settings, ELC accounts.</string>
+    <string name="container_refused">The server refused to open the link container</string>
+    <string name="container_network">Could not reach the server that opens the link container</string>
+
+    <!-- 폴더와 권한 -->
+    <string name="storage_internal">Internal storage</string>
+    <string name="directory_no_picker">This device has no folder picker</string>
+    <string name="directory_unsupported">Files cannot be saved there. Choose a folder on this device.</string>
+    <string name="directory_not_writable">This app cannot write to that folder</string>
+    <string name="full_access_title">All files access</string>
+    <string name="full_access_reason">Android needs this permission before the app can save to “%1$s”. Folders inside Download work without it.</string>
+    <string name="full_access_help">Only needed to save outside the Download folder</string>
+
+    <!-- 재생 -->
+    <string name="play_choose">Choose a file to play</string>
+    <string name="play_nothing">There is nothing to play in this folder</string>
+    <string name="play_failed">Could not play this file. Its format may not be supported on this device.</string>
+
+    <!-- 보관함 -->
+    <string name="library_title">Library</string>
+    <string name="library_add">Add to library</string>
+    <string name="library_add_help">Names are looked up on MEGA.</string>
+    <string name="library_already">Already in the library</string>
+    <string name="library_empty">Your library is empty</string>
+    <string name="library_empty_help">Keep links here to download or play them later. Library files exported from the Windows version can be imported.</string>
+    <string name="library_delete_title">Remove from the library?</string>
+    <string name="library_import">Import</string>
+    <string name="library_export">Export</string>
+    <string name="library_export_help">The file can also be read by the Windows version.</string>
+    <string name="library_hide_links">Hide link addresses</string>
+    <string name="library_hide_links_help">Whoever imports it can download but not see the addresses</string>
+    <string name="library_not_format">This is not a library file</string>
+    <string name="search">Search</string>
+    <string name="search_nothing">No matches</string>
+    <string name="entry_name">Name</string>
+    <string name="entry_description">Description</string>
+    <string name="entry_comments">Comments</string>
+
+    <!-- 도구 -->
+    <string name="tools_title">Link tools</string>
+    <string name="tool_encode">Encode links</string>
+    <string name="tool_encode_help">Turns MEGA links into mega://enc2 links that only MegaDownloader opens. This hides the address from view but is not strong encryption.</string>
+    <string name="tool_elc">Create ELC</string>
+    <string name="tool_elc_help">Packs several links into one. With an account, only people whose account the server accepts can open it.</string>
+    <string name="tool_nothing">These links cannot be converted</string>
+    <string name="tool_result">Result</string>
+
+    <!-- 기록 -->
+    <string name="log_title">Log</string>
+    <string name="log_only_problems">Problems only</string>
+    <string name="log_empty">Nothing here</string>
+
+    <!-- 설정 -->
+    <string name="settings_title">Settings</string>
+    <string name="section_downloads">Downloads</string>
+    <string name="max_downloads">Simultaneous downloads</string>
+    <string name="connections_per_file">Connections per file</string>
+    <string name="connections_help">More connections can be faster</string>
+    <string name="decrease">Decrease: %1$s</string>
+    <string name="increase">Increase: %1$s</string>
+    <string name="total_speed_limit">Total speed limit</string>
+    <string name="verify_integrity">Verify files</string>
+    <string name="verify_integrity_help">Compares each finished file with MEGA’s checksum</string>
+    <string name="start_on_launch">Resume when the app opens</string>
+    <string name="start_on_launch_help">If downloads were running when the app closed</string>
+    <string name="resume_after_boot">Resume after a restart of the device</string>
+    <string name="retry_errors">Retry automatically</string>
+    <string name="retry_errors_help">For temporary problems such as lost connections</string>
+    <string name="retry_interval">Longest wait between retries</string>
+    <string name="retry_interval_help">Starts at 1 minute and doubles up to this value.</string>
+    <string name="unit_minutes">Minutes</string>
+    <string name="section_network">Network</string>
+    <string name="wifi_only">Wi-Fi only</string>
+    <string name="wifi_only_help">Waits while on mobile data or another metered connection</string>
+    <string name="proxy">HTTP proxy</string>
+    <string name="proxy_help">Used for MEGA and all other outside connections.</string>
+    <string name="proxy_use">Use a proxy</string>
+    <string name="proxy_host">Address</string>
+    <string name="proxy_user">User name (optional)</string>
+    <string name="port">Port</string>
+    <string name="port_invalid">Enter a number from %1$d to %2$d</string>
+    <string name="port_taken">Streaming and web control need different ports</string>
+    <string name="not_used">Not used</string>
+    <string name="section_archives">Archives</string>
+    <string name="extract_default">Extract by default</string>
+    <string name="extract_default_help">Preset when adding links. Can be changed each time.</string>
+    <string name="delete_archives">Delete archives after extraction</string>
+    <string name="delete_archives_help">Only when everything was extracted</string>
+    <string name="section_look">Appearance and alerts</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">Same as system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Use wallpaper colors</string>
+    <string name="dynamic_color_help">Matches the colors of your device</string>
+    <string name="watch_clipboard">Look for links on the clipboard</string>
+    <string name="watch_clipboard_help">Offers to add copied MEGA links when you open the app</string>
+    <string name="notify_complete">Notify when everything is done</string>
+    <string name="section_streaming">Streaming</string>
+    <string name="stream_lan">Allow other devices to play</string>
+    <string name="stream_lan_help">Devices on the same network can play a stream if you give them its address</string>
+    <string name="stream_port_help">If it is taken, another port is used automatically.</string>
+    <string name="section_web">Web remote control</string>
+    <string name="web_enable">Control from a browser</string>
+    <string name="web_help">Manage downloads from a computer on the same network. The connection is not encrypted, so use it only on a network you trust.</string>
+    <string name="web_address">Address</string>
+    <string name="web_no_network">Connect to Wi-Fi to use it</string>
+    <string name="web_failed">Could not be turned on</string>
+    <string name="web_failed_help">Another app may be using the port. Try a different one.</string>
+    <string name="web_password">Login password</string>
+    <string name="web_password_help">You will enter it in the browser.</string>
+    <string name="password_short">Use at least %1$d characters</string>
+    <string name="web_session">Log out after</string>
+    <string name="web_session_help">Minutes without any action. 0 means never.</string>
+    <string name="web_session_never">Never</string>
+    <string name="not_set">Not set</string>
+    <string name="is_set">Set</string>
+    <string name="section_elc">ELC accounts</string>
+    <string name="elc_help">Needed for ELC links that belong to a site</string>
+    <string name="elc_add">Add account</string>
+    <string name="elc_account">ELC account</string>
+    <string name="elc_no_account">None: anyone can open it</string>
+    <string name="elc_url">Server address</string>
+    <string name="elc_url_help">A mega://configelc? link fills in everything</string>
+    <string name="elc_https_only">Only https:// addresses are allowed</string>
+    <string name="elc_alias">Display name</string>
+    <string name="elc_user">User name</string>
+    <string name="elc_key">API key</string>
+    <string name="section_system">System</string>
+    <string name="battery">Battery optimization</string>
+    <string name="battery_free">Turned off for this app</string>
+    <string name="battery_limited">Downloads may stop while the screen is off. Tap to exclude this app.</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_denied">Turned off. Progress is not shown outside the app.</string>
+    <string name="allowed">Allowed</string>
+    <string name="open_links">Open MEGA links in this app</string>
+    <string name="open_links_help">Add mega.nz under “Supported web addresses”</string>
+    <string name="no_such_settings">This device does not have that settings screen</string>
+
+    <!-- 알림 -->
+    <string name="channel_progress">Download progress</string>
+    <string name="channel_result">Finished downloads</string>
+    <string name="finished_title">Downloads finished</string>
+    <string name="finished_failed_title">Downloads failed</string>
+
+    <!-- 정보 -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_text">An Android version of MegaDownloader, the Windows program by Andres Soliño. It was written from scratch and shares no code with the original.</string>
+    <string name="about_unofficial">This is an unofficial app. It is not affiliated with MEGA or with the author of the original program. Download only what you are allowed to.</string>
+    <string name="about_libraries">Open source components</string>
+    <string name="about_unrar">The RAR extraction code may not be used to develop a RAR (WinRAR) compatible archiver.</string>
+
+    <!-- 개수에 따라 달라지는 글 -->
+    <plurals name="clipboard_found">
+        <item quantity="one">There is %1$d MEGA link on the clipboard</item>
+        <item quantity="other">There are %1$d MEGA links on the clipboard</item>
+    </plurals>
+    <plurals name="connections">
+        <item quantity="one">%1$d connection</item>
+        <item quantity="other">%1$d connections</item>
+    </plurals>
+    <plurals name="delete_files">
+        <item quantity="one">Also delete %1$d finished file</item>
+        <item quantity="other">Also delete %1$d finished files</item>
+    </plurals>
+    <plurals name="delete_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="duplicates_skipped">
+        <item quantity="one">Skipped %1$d link that is already in the list</item>
+        <item quantity="other">Skipped %1$d links that are already in the list</item>
+    </plurals>
+    <plurals name="failed_count">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <plurals name="finished_count">
+        <item quantity="one">%1$d file downloaded</item>
+        <item quantity="other">%1$d files downloaded</item>
+    </plurals>
+    <plurals name="found_containers">
+        <item quantity="one">%1$d container</item>
+        <item quantity="other">%1$d containers</item>
+    </plurals>
+    <plurals name="found_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="found_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="found_locked">
+        <item quantity="one">%1$d protected link</item>
+        <item quantity="other">%1$d protected links</item>
+    </plurals>
+    <plurals name="library_added">
+        <item quantity="one">Added %1$d entry to the library</item>
+        <item quantity="other">Added %1$d entries to the library</item>
+    </plurals>
+    <plurals name="links_added">
+        <item quantity="one">Added %1$d link</item>
+        <item quantity="other">Added %1$d links</item>
+    </plurals>
+    <plurals name="links_hidden">
+        <item quantity="one">%1$d link hides its address and was not copied</item>
+        <item quantity="other">%1$d links hide their address and were not copied</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="minutes_at_most">
+        <item quantity="one">Up to %1$d minute</item>
+        <item quantity="other">Up to %1$d minutes</item>
+    </plurals>
+    <plurals name="notification_downloading">
+        <item quantity="one">Downloading %1$d file</item>
+        <item quantity="other">Downloading %1$d files</item>
+    </plurals>
+    <plurals name="remaining_count">
+        <item quantity="one">%1$d file left</item>
+        <item quantity="other">%1$d files left</item>
+    </plurals>
+    <plurals name="selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="waiting_count">
+        <item quantity="one">%1$d waiting</item>
+        <item quantity="other">%1$d waiting</item>
+    </plurals>
+</resources>

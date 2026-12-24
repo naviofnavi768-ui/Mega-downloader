@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#1D63B8</color>
+    <!-- 화면이 그려지기 전에 잠깐 보이는 배경. ui/theme의 surface와 같다. -->
+    <color name="window">#F9F9FF</color>
+</resources>

@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "MegaDownloader"
-include(":core")
+include(":core", ":app")

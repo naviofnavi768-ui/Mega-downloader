@@ -220,19 +220,26 @@ class DownloadQueueTest {
         queue.start()
         queue.add(AddRequest(links(mega.addFile("a.bin", content))))
         val id = queue.state.value.items.single().id
-        queue.awaitProgress(id, 500_000)
-        queue.pause(setOf(id))
-        val paused = queue.await("멈춤") { it.items.single().state == ItemState.PAUSED && it.items.single().downloaded >= 500_000 }
-        assertTrue(paused.running)
-        delay(200)
-        assertEquals("멈춘 뒤에는 더 받지 않는다", ItemState.PAUSED, queue.state.value.items.single().state)
-        assertEquals(paused.items.single().downloaded, queue.state.value.items.single().downloaded)
+        for (received in listOf(500_000L, 1_200_000L)) {
+            queue.resume(setOf(id))
+            queue.awaitProgress(id, received)
+            queue.pause(setOf(id))
+            val paused = queue.await("멈춤") { it.items.single().state == ItemState.PAUSED }
+            assertTrue(paused.running)
+            // 이어받은 뒤에 멈춰도 화면의 받은 양이 되돌아가지 않아야 한다.
+            assertTrue("${paused.items.single().downloaded}", paused.items.single().downloaded >= received)
+            delay(200)
+            val stopped = queue.state.value.items.single()
+            assertEquals("멈춘 뒤에는 더 받지 않는다", ItemState.PAUSED, stopped.state)
+            delay(100)
+            assertEquals(stopped, queue.state.value.items.single())
+        }
 
         mega.bytesPerSecond = 0
         queue.resume(setOf(id))
         queue.awaitAll(ItemState.COMPLETED)
         assertContent(content, File(downloads, "a/a.bin"))
-        assertTrue("처음부터 다시 받음", mega.bytesSent.get() < 4_000_000 + 1_500_000)
+        assertTrue("처음부터 다시 받음", mega.bytesSent.get() < 4_000_000 + 2_000_000)
     }
 
     @Test
