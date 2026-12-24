@@ -34,11 +34,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.megadownloader.R
+import kotlinx.coroutines.flow.first
 
 // 여러 화면이 함께 쓰는 작은 부품들.
 
@@ -273,7 +277,16 @@ fun InputField(
             }
         },
     )
-    if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
+    if (autoFocus) {
+        val window = LocalWindowInfo.current
+        val keyboardController = LocalSoftwareKeyboardController.current
+        LaunchedEffect(Unit) {
+            // 대화상자가 앞에 나오기 전에 부르면 옛 버전에서는 커서만 놓이고 키보드가 뜨지 않는다.
+            snapshotFlow { window.isWindowFocused }.first { it }
+            focus.requestFocus()
+            keyboardController?.show()
+        }
+    }
 }
 
 /** 여럿 가운데 하나를 고르는 대화상자. 고르면 바로 닫힌다. */

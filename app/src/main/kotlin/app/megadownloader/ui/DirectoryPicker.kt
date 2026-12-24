@@ -1,8 +1,10 @@
 package app.megadownloader.ui
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,11 +20,11 @@ import java.io.File
 import kotlinx.coroutines.launch
 
 /**
- * 폴더 선택 화면을 여는 함수를 돌려준다. 실제로 쓸 수 있는 폴더일 때만 [onPicked]를 부르고,
- * 권한이 모자라면 허용할 수 있는 설정 화면으로 안내한다.
+ * [current]에서 시작하는 폴더 선택 화면을 여는 함수를 돌려준다. 실제로 쓸 수 있는 폴더일 때만 [onPicked]를 부르고,
+ * 권한이 모자라면 그 자리에서 묻거나 허용할 수 있는 설정 화면으로 안내한다.
  */
 @Composable
-fun rememberDirectoryPicker(model: MainViewModel, onPicked: (String) -> Unit): () -> Unit {
+fun rememberDirectoryPicker(model: MainViewModel, current: String, onPicked: (String) -> Unit): () -> Unit {
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val storage = model.container.storage
@@ -30,13 +32,15 @@ fun rememberDirectoryPicker(model: MainViewModel, onPicked: (String) -> Unit): (
     var blocked by rememberSaveable { mutableStateOf<String?>(null) }
     var asking by rememberSaveable { mutableStateOf(false) }
 
-    val access = rememberLauncherForActivityResult(StartActivityForResult()) {
-        val directory = blocked ?: return@rememberLauncherForActivityResult
+    fun tryAgain() {
+        val directory = blocked ?: return
         blocked = null
         scope.launch {
             if (storage.canWrite(File(directory))) onPicked(directory) else model.show(resources.getString(R.string.directory_not_writable))
         }
     }
+    val access = rememberLauncherForActivityResult(StartActivityForResult()) { tryAgain() }
+    val permission = rememberLauncherForActivityResult(RequestPermission()) { tryAgain() }
     val picker = rememberLauncherForActivityResult(OpenDocumentTree()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val directory = storage.directoryOf(uri)
@@ -46,10 +50,11 @@ fun rememberDirectoryPicker(model: MainViewModel, onPicked: (String) -> Unit): (
             scope.launch {
                 when {
                     storage.canWrite(directory) -> onPicked(directory.path)
-                    storage.fullAccessIntent() == null || storage.hasFullAccess -> model.show(resources.getString(R.string.directory_not_writable))
+                    storage.hasFullAccess -> model.show(resources.getString(R.string.directory_not_writable))
                     else -> {
                         blocked = directory.path
-                        asking = true
+                        // Android 10까지는 평범한 권한이라 그 자리에서 물을 수 있다.
+                        if (storage.fullAccessIntent() == null) permission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) else asking = true
                     }
                 }
             }
@@ -74,7 +79,7 @@ fun rememberDirectoryPicker(model: MainViewModel, onPicked: (String) -> Unit): (
     }
     return {
         try {
-            picker.launch(null)
+            picker.launch(storage.pickerStart(File(current)))
         } catch (_: ActivityNotFoundException) {
             model.show(resources.getString(R.string.directory_no_picker))
         }

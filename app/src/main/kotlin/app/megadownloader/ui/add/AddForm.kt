@@ -163,7 +163,9 @@ class AddForm(private val model: MainViewModel) {
     private fun summary(result: AddResult): String = with(texts.resources) {
         val skipped = result.duplicates.takeIf { it > 0 }?.let { getQuantityString(R.plurals.duplicates_skipped, it, it) }
         if (result.added == 0) return skipped.orEmpty()
-        listOfNotNull(getQuantityString(R.plurals.links_added, result.added, result.added), skipped).joinToString("\n")
+        val chosen = directory != null || container.settings.value.downloadDirectory.isNotBlank()
+        val private = if (chosen || container.storage.hasPermission) null else getString(R.string.saved_privately)
+        listOfNotNull(getQuantityString(R.plurals.links_added, result.added, result.added), skipped, private).joinToString("\n")
     }
 
     private fun work(block: suspend () -> Unit) {

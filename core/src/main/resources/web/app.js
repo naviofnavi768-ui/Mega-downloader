@@ -46,6 +46,7 @@ const TEXT = KOREAN ? {
 const $ = (id) => document.getElementById(id);
 const POLL_MILLIS = 2000;
 let running = false;
+let reveal = null;
 let timer = 0;
 
 document.documentElement.lang = KOREAN ? 'ko' : 'en';
@@ -135,6 +136,8 @@ function renderItem(item) {
 function render(status) {
   running = status.running;
   $('toggle').textContent = running ? TEXT.pause : TEXT.start;
+  $('toggle').hidden = !running && !status.startable;
+  $('clear').hidden = !status.packages.some((pack) => pack.items.some((item) => item.state === 'COMPLETED'));
   const notes = [];
   if (status.speed > 0) notes.push(bytes(status.speed) + '/s');
   if (status.waitingForNetwork) notes.push(TEXT.network);
@@ -145,6 +148,7 @@ function render(status) {
   const focused = document.activeElement && document.activeElement.dataset.key;
   const packages = status.packages.map((pack) => {
     const section = element('section', 'package');
+    section.id = 'package-' + pack.id;
     section.append(element('h2', '', pack.name), ...pack.items.map(renderItem));
     return section;
   });
@@ -152,6 +156,13 @@ function render(status) {
   if (focused) {
     const button = document.querySelector(`[data-key="${focused}"]`);
     if (button) button.focus();
+  }
+
+  // 목록이 길어도 방금 추가한 것이 보이게 한다.
+  const added = reveal && $('package-' + reveal);
+  if (added) {
+    added.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    reveal = null;
   }
 }
 
@@ -199,7 +210,10 @@ $('add').addEventListener('submit', async (event) => {
   const result = await response.json();
   $('add-result').textContent = ['added', 'duplicates', 'failed']
     .filter((key) => result[key]).map((key) => TEXT[key](result[key])).join(' ') || TEXT.none;
-  if (result.added) $('links').value = $('name').value = '';
+  if (!result.added) return;
+  $('links').value = $('name').value = '';
+  reveal = result.package;
+  refresh();
 });
 
 $('toggle').addEventListener('click', () => command(running ? 'pause' : 'start'));

@@ -85,8 +85,8 @@ fun AddScreen(model: MainViewModel, snackbar: SnackbarHostState) {
         delay(ANALYZE_DELAY)
         form.analyze()
     }
-    val directory = form.directory ?: settings.downloadDirectory.ifBlank { container.storage.defaultDirectory().path }
-    val pickDirectory = rememberDirectoryPicker(model) { form.directory = it }
+    val directory = form.directory ?: settings.downloadDirectory.ifBlank { container.storage.sharedDirectory.path }
+    val pickDirectory = rememberDirectoryPicker(model, directory) { form.directory = it }
     val openFile = rememberLauncherForActivityResult(OpenDocument()) { uri -> if (uri != null) form.openFile(uri) }
     val submit = rememberPermissionGate(form::submit)
     val clipboardEmpty = stringResource(R.string.clipboard_empty)

@@ -64,6 +64,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val screen: Screen get() = screens.last()
     val canGoBack: Boolean get() = screens.size > 1
 
+    /** 지금 보이거나, 뒤로 가면 다시 보일 화면인지. */
+    fun isOpen(screen: Screen) = screen in screens
+
     fun open(screen: Screen) {
         if (screen == Screen.ADD && formDone) {
             form = AddForm(this)
@@ -87,8 +90,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** 닫히는 동안에도 화면이 보이므로 입력한 내용은 다음에 열 때 비운다. */
     private var formDone = false
 
-    /** 공유받았거나 직접 고른 글을 링크 추가 화면에 넣는다. */
+    /**
+     * 공유받았거나 직접 고른 글을 링크 추가 화면에 넣는다. 그 화면이 열려 있으면 이어 붙이고, 떠났으면 새로 시작한다.
+     * 재생만 하고 나온 링크처럼 예전에 남겨 둔 것이 함께 추가되면 안 된다.
+     */
     fun addText(text: String) {
+        if (!isOpen(Screen.ADD)) formDone = true
         open(Screen.ADD)
         form.append(text)
     }

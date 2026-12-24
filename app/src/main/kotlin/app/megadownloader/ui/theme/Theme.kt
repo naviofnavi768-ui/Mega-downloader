@@ -12,6 +12,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import app.megadownloader.core.settings.ThemeMode
 
@@ -30,12 +32,22 @@ fun AppTheme(mode: ThemeMode = ThemeMode.SYSTEM, dynamicColor: Boolean = false, 
         dark -> DarkColors
         else -> LightColors
     }
+    MaterialTheme(colorScheme = colors, content = content)
+}
+
+/** 상태 표시줄의 글자와 아래쪽 단추를 앱에서 고른 밝기에 맞춘다. 시스템의 밝기와 다를 수 있다. */
+@Composable
+fun MatchSystemBars() {
     val activity = LocalActivity.current as? ComponentActivity
-    DisposableEffect(activity, dark) {
-        // 앱에서 고른 밝기가 시스템과 다를 수 있어 상태 표시줄의 글자색을 직접 맞춘다.
-        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
-        activity?.enableEdgeToEdge(style, style)
+    val surface = MaterialTheme.colorScheme.surface
+    DisposableEffect(activity, surface) {
+        val dark = surface.luminance() < 0.5f
+        // 목록이 아래쪽 단추 뒤로 지나갈 때 글자가 겹쳐 보이지 않게 한다. Android 10부터는 이 색을 쓰지 않고 시스템이 가려 준다.
+        val scrim = surface.copy(alpha = 0.9f).toArgb()
+        activity?.enableEdgeToEdge(
+            SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+            SystemBarStyle.auto(scrim, scrim) { dark },
+        )
         onDispose {}
     }
-    MaterialTheme(colorScheme = colors, content = content)
 }

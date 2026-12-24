@@ -43,15 +43,15 @@ object FileNames {
         return if (dot <= 0 || dot == name.length - 1) name to "" else name.substring(0, dot) to name.substring(dot)
     }
 
-    /** 확장자와 `.part1`, `.001` 같은 분할 표시를 뗀, 묶음 이름으로 쓸 만한 부분. */
+    /** `.tar.gz`까지 포함한 확장자와 `.part1`, `.001` 같은 분할 표시를 뗀, 묶음 이름으로 쓸 만한 부분. */
     fun titleOf(fileName: String): String {
         var title = split(fileName).first
         if (fileName.matches(NUMBERED_VOLUME)) title = split(title).first
-        return title.replace(PART_SUFFIX, "").ifBlank { fileName }
+        return title.replace(INNER_SUFFIX, "").ifBlank { fileName }
     }
 
     private val NUMBERED_VOLUME = Regex(".+\\.[0-9]{3}$")
-    private val PART_SUFFIX = Regex("\\.part[0-9]+$", RegexOption.IGNORE_CASE)
+    private val INNER_SUFFIX = Regex("\\.(?:part[0-9]+|tar)$", RegexOption.IGNORE_CASE)
 
     private fun truncate(name: String): String {
         if (name.utf8Size() <= MAX_BYTES) return name

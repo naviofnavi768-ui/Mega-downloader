@@ -5,13 +5,16 @@ import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -27,6 +30,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import app.megadownloader.core.link.LinkParser
 import app.megadownloader.core.queue.AddRequest
 import app.megadownloader.core.queue.ItemState
@@ -45,6 +49,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** 사용자가 하는 순서대로 화면을 눌러 본다. */
 @RunWith(RobolectricTestRunner::class)
@@ -76,6 +81,11 @@ class AppFlowTest {
 
     /** 다른 앱에서 [text]를 공유하면 LinkActivity가 보내는 것. */
     private fun share(text: String) = MainActivity.intent(app, text)
+
+    /** 앱이 이미 열려 있을 때 공유하면 같은 화면이 받는다. */
+    private fun shareAgain(text: String) {
+        scenario!!.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, share(text)) }
+    }
 
     private fun waitUntil(what: String, condition: () -> Boolean) = try {
         // Robolectric에서는 누가 시켜야만 메인 스레드의 일이 진행된다.
@@ -123,6 +133,20 @@ class AppFlowTest {
     }
 
     @Test
+    fun `a shared link joins only an add screen that is still open`() {
+        launch(share("https://mega.nz/file/AAAAAAAA#${"k".repeat(43)}"))
+        waitFor("파일 1개")
+        shareAgain("https://mega.nz/file/BBBBBBBB#${"k".repeat(43)}")
+        waitFor("파일 2개")
+
+        scenario!!.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor("받을 파일이 없습니다")
+        shareAgain("https://mega.nz/file/CCCCCCCC#${"k".repeat(43)}")
+        waitFor("파일 1개")
+        compose.onNodeWithTag("links").assertTextContains("CCCCCCCC", substring = true)
+    }
+
+    @Test
     fun `says that a link is already in the list`() {
         val link = mega.addFile("문서.bin", Noise(1000))
         runBlocking { app.container.queue.add(AddRequest(listOf(LinkParser.parseOne(link)!!))) }
@@ -142,6 +166,39 @@ class AppFlowTest {
         waitFor("파일 1개")
         compose.onNodeWithTag("submit").performClick()
         waitFor("새 문서.bin").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "ko-w360dp-h480dp")
+    fun `the add screen always starts from the top`() {
+        launch(share(mega.addFile("하나.bin", Noise(10))))
+        waitFor("파일 1개")
+        compose.onNodeWithText("다 받으면 압축 풀기").performScrollTo()
+        compose.onNodeWithTag("links").assertIsNotDisplayed()
+        compose.onNodeWithTag("submit").performClick()
+        waitForState(ItemState.COMPLETED)
+
+        compose.onNodeWithTag("add").performClick()
+        compose.onNodeWithTag("links").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun `older versions ask for the storage permission`() {
+        launch(share(mega.addFile("문서.bin", Noise(1000))))
+        waitFor("파일 1개")
+        waitFor("/Download/MegaDownloader")
+        compose.onNodeWithTag("submit").performClick()
+        scenario!!.onActivity { activity ->
+            val request = shadowOf(activity).lastRequestedPermission
+            assertEquals(listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), request.requestedPermissions.toList())
+            activity.onRequestPermissionsResult(request.requestCode, request.requestedPermissions, intArrayOf(PackageManager.PERMISSION_DENIED))
+        }
+
+        waitFor("저장소 권한이 없어 앱 전용 폴더에 저장합니다")
+        waitForState(ItemState.COMPLETED)
+        val file = app.container.queue.state.value.items.single().file!!
+        assertTrue(file, file.startsWith(app.getExternalFilesDir(null)!!.path))
     }
 
     @Test
@@ -197,9 +254,10 @@ class AppFlowTest {
         compose.onNodeWithTag("menu").performClick()
         compose.onNodeWithText("설정").performClick()
         compose.onNode(hasText("Wi-Fi에서만 받기") and isToggleable()).performScrollTo().performClick()
-        waitUntil("설정 저장") { app.container.settings.value.wifiOnly }
-        compose.onNode(hasText("Wi-Fi에서만 받기") and isToggleable()).assertIsOn()
-        assertTrue(File(app.filesDir, "settings.json").readText().contains("\"wifiOnly\":true"))
+        waitUntil("스위치가 켜짐") { compose.onAllNodes(hasText("Wi-Fi에서만 받기") and isOn()).fetchSemanticsNodes().isNotEmpty() }
+        // 화면을 먼저 바꾸고 파일은 그다음에 쓴다.
+        val saved = File(app.filesDir, "settings.json")
+        waitUntil("설정 저장") { saved.exists() && "\"wifiOnly\":true" in saved.readText() }
     }
 
     private companion object {

@@ -36,7 +36,9 @@ fun MainScreen(model: MainViewModel) {
                 is Effect.Message -> launch {
                     // 밀린 알림이 차례를 기다리면 이미 지난 이야기를 하게 된다.
                     snackbar.currentSnackbarData?.dismiss()
-                    val duration = if (effect.action == null) SnackbarDuration.Short else SnackbarDuration.Long
+                    // 누를 것이 있거나 읽을 것이 많으면 더 오래 보여 준다.
+                    val brief = effect.action == null && effect.text.length <= BRIEF_TEXT
+                    val duration = if (brief) SnackbarDuration.Short else SnackbarDuration.Long
                     val result = snackbar.showSnackbar(effect.text, effect.action, withDismissAction = effect.action != null, duration = duration)
                     if (result == SnackbarResult.ActionPerformed) effect.onAction()
                 }
@@ -46,6 +48,8 @@ fun MainScreen(model: MainViewModel) {
     BackHandler(enabled = model.canGoBack, onBack = model::back)
 
     val saved = rememberSaveableStateHolder()
+    // 닫은 화면은 잊는다. 그래야 다시 열었을 때 지난번에 내려놓은 자리가 아니라 맨 위에서 시작한다.
+    LaunchedEffect(model.screen) { Screen.entries.filterNot(model::isOpen).forEach(saved::removeState) }
     Surface {
         AnimatedContent(model.screen, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { screen ->
             saved.SaveableStateProvider(screen) {
@@ -62,3 +66,6 @@ fun MainScreen(model: MainViewModel) {
         }
     }
 }
+
+/** 짧게 보여 줘도 다 읽을 수 있는 글자 수. */
+private const val BRIEF_TEXT = 60

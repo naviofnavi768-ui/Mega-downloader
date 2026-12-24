@@ -46,6 +46,7 @@ class FileNamesTest {
     fun `derives a package title`() {
         assertEquals("영화", FileNames.titleOf("영화.part01.rar"))
         assertEquals("backup", FileNames.titleOf("backup.7z.001"))
+        assertEquals("backup", FileNames.titleOf("backup.tar.gz"))
         assertEquals("문서", FileNames.titleOf("문서.pdf"))
         assertEquals(".bashrc", FileNames.titleOf(".bashrc"))
     }

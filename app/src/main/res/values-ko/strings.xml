@@ -189,6 +189,7 @@
     <string name="directory_no_picker">이 기기에는 폴더를 고르는 화면이 없습니다</string>
     <string name="directory_unsupported">그곳에는 저장할 수 없습니다. 기기 안의 폴더를 고르세요.</string>
     <string name="directory_not_writable">그 폴더에는 저장할 수 없습니다</string>
+    <string name="saved_privately">저장소 권한이 없어 앱 전용 폴더에 저장합니다. 앱을 지우면 파일도 함께 지워집니다.</string>
     <string name="full_access_title">모든 파일에 대한 접근</string>
     <string name="full_access_reason">‘%1$s’에 저장하려면 이 권한이 필요합니다. Download 폴더 안이라면 권한 없이도 저장할 수 있습니다.</string>
     <string name="full_access_help">Download 폴더 밖에 저장할 때만 필요합니다</string>

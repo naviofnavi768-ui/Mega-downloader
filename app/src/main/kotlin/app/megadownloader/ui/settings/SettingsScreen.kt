@@ -91,11 +91,12 @@ fun SettingsScreen(model: MainViewModel, snackbar: SnackbarHostState) {
 @Composable
 private fun Downloads(model: MainViewModel, settings: Settings, edit: (Editing) -> Unit) {
     val storage = model.container.storage
-    val pick = rememberDirectoryPicker(model) { path -> model.updateSettings { it.copy(downloadDirectory = path) } }
+    val directory = settings.downloadDirectory.ifBlank { storage.sharedDirectory.path }
+    val pick = rememberDirectoryPicker(model, directory) { path -> model.updateSettings { it.copy(downloadDirectory = path) } }
     SectionTitle(stringResource(R.string.section_downloads))
     ClickRow(
         title = stringResource(R.string.save_to),
-        summary = storage.describe(settings.downloadDirectory.ifBlank { storage.defaultDirectory().path }),
+        summary = storage.describe(directory),
         trailing = {
             if (settings.downloadDirectory.isNotBlank()) {
                 TextButton({ model.updateSettings { it.copy(downloadDirectory = "") } }) { Text(stringResource(R.string.action_reset)) }

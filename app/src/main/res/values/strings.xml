@@ -189,6 +189,7 @@
     <string name="directory_no_picker">This device has no folder picker</string>
     <string name="directory_unsupported">Files cannot be saved there. Choose a folder on this device.</string>
     <string name="directory_not_writable">This app cannot write to that folder</string>
+    <string name="saved_privately">Without the storage permission, files go to the app’s own folder and are deleted if you uninstall the app.</string>
     <string name="full_access_title">All files access</string>
     <string name="full_access_reason">Android needs this permission before the app can save to “%1$s”. Folders inside Download work without it.</string>
     <string name="full_access_help">Only needed to save outside the Download folder</string>

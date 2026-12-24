@@ -120,6 +120,10 @@ data class QueueState(
     val hasPending: Boolean
         get() = items.any { (running || it.forced) && (it.state == ItemState.QUEUED || it.error?.retryAt != null) }
 
+    /** 지금 받고 있거나, 저절로 받기 시작할 것이 있다. */
+    val isWorking: Boolean
+        get() = hasPending || items.any { it.state == ItemState.DOWNLOADING || it.state == ItemState.CHECKING }
+
     fun packageOf(itemId: Long): DownloadPackage? = packages.firstOrNull { p -> p.items.any { it.id == itemId } }
     fun item(itemId: Long): DownloadItem? = items.firstOrNull { it.id == itemId }
 

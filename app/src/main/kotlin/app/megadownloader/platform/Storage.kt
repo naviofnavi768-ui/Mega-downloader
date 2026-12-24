@@ -27,17 +27,15 @@ import kotlinx.coroutines.withContext
 class Storage(private val context: Context) {
     private val primary: File get() = Environment.getExternalStorageDirectory()
 
-    /**
-     * 공용 Download 폴더 아래. Android 11부터는 권한 없이도 쓸 수 있고, 그 전에는 저장소 권한이 있어야 한다.
-     * 권한을 주지 않았으면 앱 전용 폴더에라도 받는다.
-     */
-    fun defaultDirectory(): File = if (hasPermission) {
-        File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER)
-    } else {
-        File(context.getExternalFilesDir(null) ?: context.filesDir, FOLDER)
-    }
+    /** 공용 Download 폴더 아래. Android 11부터는 권한 없이도 쓸 수 있고, 그 전에는 저장소 권한이 있어야 한다. */
+    val sharedDirectory: File
+        get() = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER)
 
-    /** [defaultDirectory]에 쓸 수 있는지. */
+    /** 저장 위치를 정하지 않았을 때 쓸 폴더. 권한을 주지 않았으면 앱 전용 폴더에라도 받는다. */
+    fun defaultDirectory(): File =
+        if (hasPermission) sharedDirectory else File(context.getExternalFilesDir(null) ?: context.filesDir, FOLDER)
+
+    /** [sharedDirectory]에 쓸 수 있는지. */
     val hasPermission: Boolean
         get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
@@ -120,7 +118,18 @@ class Storage(private val context: Context) {
     }
 
     /** 시스템 파일 앱에서 폴더를 연다. */
-    fun openDirectoryIntent(directory: File): Intent? {
+    fun openDirectoryIntent(directory: File): Intent? = documentUri(directory)?.let {
+        Intent(Intent.ACTION_VIEW)
+            .setDataAndType(it, DocumentsContract.Document.MIME_TYPE_DIR)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    /** 폴더 선택 화면이 처음에 보여 줄 곳. [directory]를 아직 만들지 않았으면 그 위의 폴더다. */
+    fun pickerStart(directory: File): Uri? =
+        generateSequence(directory) { it.parentFile }.firstOrNull { it.isDirectory }?.let(::documentUri)
+
+    /** 시스템의 파일 앱과 폴더 선택 화면이 쓰는 주소. 저장소 바깥의 폴더면 null. */
+    private fun documentUri(directory: File): Uri? {
         val path = directory.path
         val internal = primary.path
         val id = when {
@@ -128,9 +137,7 @@ class Storage(private val context: Context) {
             path.startsWith("/storage/") -> path.removePrefix("/storage/").let { it.substringBefore('/') + ":" + it.substringAfter('/', "") }
             else -> return null
         }
-        return Intent(Intent.ACTION_VIEW)
-            .setDataAndType(DocumentsContract.buildDocumentUri(EXTERNAL_AUTHORITY, id), DocumentsContract.Document.MIME_TYPE_DIR)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        return DocumentsContract.buildDocumentUri(EXTERNAL_AUTHORITY, id)
     }
 
     /** "모든 파일에 대한 접근" 설정 화면. Android 11 미만에는 없다. */

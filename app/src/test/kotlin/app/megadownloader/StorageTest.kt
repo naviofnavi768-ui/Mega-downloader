@@ -35,6 +35,15 @@ class StorageTest {
     }
 
     @Test
+    fun `the folder picker starts at the nearest folder that exists`() {
+        val movies = File(internal, "Download/영화").apply { mkdirs() }
+        val start = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download/영화")
+        assertEquals(start, storage.pickerStart(movies))
+        assertEquals(start, storage.pickerStart(File(movies, "아직 없음/여기도 없음")))
+        assertNull("저장소 바깥", storage.pickerStart(app.filesDir))
+    }
+
+    @Test
     fun `describes places in words`() {
         assertEquals("내부 저장소/Download", storage.describe("$internal/Download/"))
         assertEquals("내부 저장소", storage.describe(internal.path))

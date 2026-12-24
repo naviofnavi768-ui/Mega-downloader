@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -17,17 +18,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,17 +105,15 @@ class PlayerActivity : ComponentActivity() {
 }
 
 @OptIn(UnstableApi::class)
-@kotlin.OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlayerScreen(model: PlayerModel, showBars: (Boolean) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val state = model.state
     var controls by remember { mutableStateOf(true) }
     LaunchedEffect(controls) { showBars(controls) }
-    // 단추가 나타날 때마다 자리가 바뀌지 않도록, 시스템 바가 숨어 있을 때도 그 크기만큼 비워 둔다.
-    val margins = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout).asPaddingValues()
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
+    val margins = edges()
 
     fun openElsewhere(address: String, name: String) {
         val intent = Intent(Intent.ACTION_VIEW).setDataAndType(address.toUri(), MimeTypes.of(name))
@@ -134,20 +135,23 @@ private fun PlayerScreen(model: PlayerModel, showBars: (Boolean) -> Unit, onClos
                     setShowPreviousButton(false)
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                     setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { controls = it == View.VISIBLE })
+                    // 위쪽 막대, 시스템 바와 함께 한 번에 나타나고 사라지게 한다. 움직이면 그 사이에 시스템 단추와 겹친다.
+                    setControllerAnimationEnabled(false)
+                    // 화면 전체를 이미 어둡게 하므로, 가장자리를 비운 아래 막대만 더 어두우면 얼룩처럼 보인다.
+                    findViewById<View>(MediaR.id.exo_bottom_bar).background = null
                 }
             },
             modifier = Modifier.fillMaxSize().testTag("player"),
             update = { view ->
                 // 한쪽만 비우면 재생 단추가 화면 가운데에서 벗어난다.
                 val side = maxOf(margins.calculateLeftPadding(direction), margins.calculateRightPadding(direction))
+                val controller = view.findViewById<ViewGroup>(MediaR.id.exo_controller)
                 with(density) {
-                    view.findViewById<View>(MediaR.id.exo_controller).setPadding(
-                        side.roundToPx(),
-                        margins.calculateBottomPadding().roundToPx(),
-                        side.roundToPx(),
-                        margins.calculateBottomPadding().roundToPx(),
-                    )
+                    val bottom = margins.calculateBottomPadding().roundToPx()
+                    controller.setPadding(side.roundToPx(), bottom, side.roundToPx(), bottom)
                 }
+                // 단추 뒤의 어두운 바탕은 비워 둔 가장자리까지 덮는다.
+                controller.clipToPadding = false
             },
             onRelease = { it.player = null },
         )
@@ -158,8 +162,11 @@ private fun PlayerScreen(model: PlayerModel, showBars: (Boolean) -> Unit, onClos
         }
         if (controls || state !is PlayerState.Ready) {
             Row(
-                modifier = Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.5f))
-                    .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(
+                    start = margins.calculateStartPadding(direction) + 4.dp,
+                    top = margins.calculateTopPadding(),
+                    end = margins.calculateEndPadding(direction) + 4.dp,
+                ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Surface(color = Color.Transparent, contentColor = Color.White) {
@@ -188,6 +195,22 @@ private fun PlayerScreen(model: PlayerModel, showBars: (Boolean) -> Unit, onClos
             }
         }
     }
+}
+
+/** 시스템 바와 카메라 구멍이 차지하는 가장자리. 단추가 나타날 때마다 자리가 바뀌지 않도록, 바가 숨어 있을 때도 같은 크기다. */
+@kotlin.OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun edges(): PaddingValues {
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val bars = with(WindowInsets.systemBarsIgnoringVisibility) {
+        WindowInsets(getLeft(density, direction), getTop(density), getRight(density, direction), getBottom(density))
+    }
+    // 옛 버전은 숨어 있는 바의 크기를 0으로 알려 주므로, 보였을 때의 크기를 기억해 둔다.
+    var known by remember { mutableStateOf(bars) }
+    val shown = if (bars == WindowInsets(0)) known else bars
+    SideEffect { known = shown }
+    return shown.union(WindowInsets.displayCutout).asPaddingValues()
 }
 
 @Composable

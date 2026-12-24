@@ -26,6 +26,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -162,6 +163,11 @@ class WebRemoteTest {
         assertFalse(queue.state.value.running)
     }
 
+    /** 화면에 "일시정지"가 보이는지, 아니라면 "시작"이 보이는지. */
+    private fun buttons() = json("/api/status").let { status ->
+        status.getValue("running").jsonPrimitive.boolean to status.getValue("startable").jsonPrimitive.boolean
+    }
+
     @Test
     fun `list can be controlled`() = runBlocking {
         login()
@@ -171,11 +177,14 @@ class WebRemoteTest {
         assertEquals(listOf(1L, 0L, 1L), listOf("added", "duplicates", "failed").map { added.getValue(it).jsonPrimitive.long })
         assertEquals(0L, json("/api/add", """{"links":"링크 없음"}""").getValue("added").jsonPrimitive.long)
         assertFalse(queue.state.value.running)
+        assertEquals(false to true, buttons())
         assertEquals(204, code("/api/start", "{}"))
 
         queue.state.first { state -> state.items.single().state == ItemState.DOWNLOADING }
+        assertEquals(true to false, buttons())
         val pack = json("/api/status").getValue("packages").jsonArray.single().jsonObject
         assertEquals("묶음", pack.getValue("name").jsonPrimitive.content)
+        assertEquals(pack.getValue("id"), added.getValue("package"))
         val item = pack.getValue("items").jsonArray.single().jsonObject
         assertEquals("영화 <b>.mkv", item.getValue("name").jsonPrimitive.content)
         assertEquals("DOWNLOADING", item.getValue("state").jsonPrimitive.content)
@@ -186,6 +195,7 @@ class WebRemoteTest {
         mega.bytesPerSecond = 0
         assertEquals(204, code("/api/items", """{"ids":[$id],"action":"resume"}"""))
         queue.state.first { it.items.single().state == ItemState.COMPLETED }
+        assertEquals(false to false, buttons())
         assertEquals(400, code("/api/items", """{"ids":[$id],"action":"format"}"""))
         assertEquals(400, code("/api/items", "not json"))
         assertEquals(204, code("/api/clear", "{}"))

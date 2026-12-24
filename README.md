@@ -55,7 +55,7 @@ Windows 프로그램 MegaDownloader 1.8(Andres Soliño 제작)이 하던 일을 
 
 - **진짜 MEGA 서버로는 시험하지 못했습니다.** 만든 환경에서 MEGA에 접속할 수 없어, 같은 방식으로 응답하는 가짜 서버로 시험했습니다. 실제 링크에서 문제가 생기면 앱의 **기록** 화면 내용을 확인하세요. 링크의 키는 기록에 남기지 않습니다.
 - DLC 해독 서비스(dcrypt.it), ELC 서버, MegaCrypter 호환 사이트도 가짜 응답으로만 시험했습니다. 문을 닫은 사이트의 링크는 열 수 없습니다.
-- Android 14 가상 기기에서 확인했습니다. 실제 기기와 다른 버전에서는 확인하지 못했습니다.
+- Android 8.0과 14 가상 기기에서 확인했습니다. 실제 기기와 다른 버전에서는 확인하지 못했습니다.
 - `targetSdk`가 34입니다. 35부터는 [백그라운드 다운로드 서비스가 하루 6시간으로 제한](https://developer.android.com/develop/background-work/services/fgs/timeout)되기 때문입니다. 그래서 새 앱에 더 높은 버전을 요구하는 [Play 스토어](https://developer.android.com/google/play/requirements/target-sdk)에는 그대로 올릴 수 없고, APK로 설치해야 합니다.
 
 ## 권한
@@ -66,11 +66,12 @@ Windows 프로그램 MegaDownloader 1.8(Andres Soliño 제작)이 하던 일을 
 | 포그라운드 서비스, 절전 방지 | 화면이 꺼져도 계속 받기 |
 | 부팅 완료 받기 | 기기를 다시 켜면 이어받기(끌 수 있음) |
 | 배터리 최적화 제외 요청 | 설정에서 눌렀을 때만 |
-| 모든 파일 접근 | `Download` 밖의 폴더나 SD 카드를 저장 위치로 골랐을 때만 |
+| 저장소(Android 10 이하) | 받은 파일을 `Download`에 저장. 거절하면 앱 전용 폴더에 저장하고, 앱을 지우면 함께 지워짐 |
+| 모든 파일 접근(Android 11 이상) | `Download` 밖의 폴더나 SD 카드를 저장 위치로 골랐을 때만 |
 
 ## 빌드
 
-JDK 17 이상과 Android SDK(플랫폼 36)가 필요합니다. Android Studio로 열어도 되고, 명령줄에서는 다음과 같이 합니다.
+JDK 17 또는 21과 Android SDK(플랫폼 36)가 필요합니다. Android Studio로 열어도 되고, 명령줄에서는 다음과 같이 합니다.
 
 ```bash
 ./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk

@@ -119,7 +119,7 @@ private fun EditPackageDialog(model: MainViewModel, pack: DownloadPackage, onDis
     var subfolder by rememberSaveable { mutableStateOf(pack.subfolder) }
     var extract by rememberSaveable { mutableStateOf(pack.extract) }
     var password by rememberSaveable { mutableStateOf(pack.password) }
-    val pick = rememberDirectoryPicker(model) { directory = it }
+    val pick = rememberDirectoryPicker(model, directory) { directory = it }
     FormDialog(
         title = stringResource(R.string.package_settings),
         confirm = stringResource(R.string.action_save),

@@ -167,11 +167,10 @@ private fun rows(packages: List<DownloadPackage>, home: HomeState): List<ListRow
 private fun MainBar(model: MainViewModel, state: QueueState) {
     val queue = model.container.queue
     var menu by remember { mutableStateOf(false) }
-    val working = state.hasPending || state.items.any { it.state == ItemState.DOWNLOADING || it.state == ItemState.CHECKING }
     TopAppBar(
         title = { Text(stringResource(R.string.app_name)) },
         actions = {
-            if (working) {
+            if (state.isWorking) {
                 ActionIcon(R.drawable.ic_pause, stringResource(R.string.action_pause_all), Modifier.testTag("pauseAll")) { queue.pause() }
             } else if (state.items.any { it.isLeft }) {
                 ActionIcon(R.drawable.ic_play_arrow, stringResource(R.string.action_start_all), Modifier.testTag("startAll")) { queue.start() }

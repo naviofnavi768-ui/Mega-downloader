@@ -147,6 +147,7 @@ class WebRemote(
                 return json(
                     200,
                     buildJsonObject {
+                        put("package", result?.packageId)
                         put("added", result?.added ?: 0)
                         put("duplicates", result?.duplicates ?: 0)
                         put("failed", found.locked.size + found.failures.size)
@@ -162,7 +163,8 @@ class WebRemote(
         val state = queue.state.value
         val progress = queue.progress.value
         return buildJsonObject {
-            put("running", state.running)
+            put("running", state.isWorking)
+            put("startable", state.items.any { it.isLeft })
             put("speed", progress.speed)
             put("quotaUntil", state.quotaUntil)
             put("waitingForNetwork", state.waitingForNetwork)

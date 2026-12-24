@@ -2,7 +2,9 @@ package app.megadownloader.ui
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -11,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.megadownloader.container
 import app.megadownloader.service.Notifications
 import app.megadownloader.ui.theme.AppTheme
+import app.megadownloader.ui.theme.MatchSystemBars
 
 class MainActivity : ComponentActivity() {
     private val model: MainViewModel by viewModels { MainViewModel.Factory }
@@ -23,7 +26,16 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) receive(intent)
         setContent {
             val settings by container.settings.collectAsStateWithLifecycle()
-            AppTheme(settings.theme, settings.dynamicColor) { MainScreen(model) }
+            AppTheme(settings.theme, settings.dynamicColor) {
+                MatchSystemBars()
+                MainScreen(model)
+            }
+        }
+        // Android 9 전에는 창이 열리면 시스템이 첫 입력칸에 커서를 놓아 키보드가 화면을 가린다. 그 커서를 입력칸 바깥에서 받는다.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            val content = findViewById<View>(android.R.id.content)
+            content.isFocusableInTouchMode = true
+            content.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
     }
 
