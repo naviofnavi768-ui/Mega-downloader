@@ -35,11 +35,12 @@ import app.megadownloader.core.api.ErrorCode
 import app.megadownloader.core.extract.ArchiveName
 import app.megadownloader.core.queue.DownloadItem
 import app.megadownloader.core.queue.DownloadQueue
+import app.megadownloader.core.queue.ExtractResult
 import app.megadownloader.core.queue.ItemProgress
 import app.megadownloader.core.queue.ItemState
 import app.megadownloader.core.queue.QueueProgress
 import app.megadownloader.core.queue.Totals
-import app.megadownloader.core.server.MimeTypes
+import app.megadownloader.platform.Storage
 import app.megadownloader.ui.ActionIcon
 import app.megadownloader.ui.AppIcon
 import app.megadownloader.ui.MainViewModel
@@ -82,7 +83,7 @@ fun ItemRow(
                 Text(
                     LocalContext.current.describe(item, live),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (item.state == ItemState.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (item.hasProblem) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             QuickAction(model, item, running, enabled = !selecting)
@@ -129,6 +130,8 @@ fun PackageRow(model: MainViewModel, row: ListRow, progress: State<QueueProgress
                 Text(
                     listOf(
                         pluralStringResource(R.plurals.completed_of, totals.count, totals.completed, totals.count),
+                        // 접어 두어도 문제가 생긴 것을 알 수 있게 한다.
+                        if (totals.failed > 0) pluralStringResource(R.plurals.failed_count, totals.failed, totals.failed) else "",
                         if (done) "" else LocalContext.current.pace(totals),
                     ).filter { it.isNotEmpty() }.joinToString(SEPARATOR),
                     style = MaterialTheme.typography.bodySmall,
@@ -196,6 +199,11 @@ private fun QuickAction(model: MainViewModel, item: DownloadItem, running: Boole
     }
 }
 
+/** 받지 못했거나, 받았지만 압축을 풀지 못했다. */
+private val DownloadItem.hasProblem: Boolean
+    get() = state == ItemState.ERROR ||
+        state == ItemState.COMPLETED && extraction != ExtractResult.NONE && extraction != ExtractResult.DONE
+
 @Composable
 private fun tintOf(item: DownloadItem, selected: Boolean): Color = when {
     selected -> MaterialTheme.colorScheme.onSecondaryContainer
@@ -213,7 +221,7 @@ fun iconOf(item: DownloadItem): Int = when {
 
 @DrawableRes
 fun iconOf(name: String): Int {
-    val type = MimeTypes.of(name)
+    val type = Storage.mimeType(name)
     return when {
         ArchiveName.of(name) != null -> R.drawable.ic_folder_zip
         name.endsWith(".apk", ignoreCase = true) -> R.drawable.ic_android

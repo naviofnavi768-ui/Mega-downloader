@@ -16,12 +16,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -38,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +57,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
+import androidx.media3.ui.R as MediaR
 import app.megadownloader.R
 import app.megadownloader.core.link.MegaLink
 import app.megadownloader.core.server.MimeTypes
@@ -94,12 +102,17 @@ class PlayerActivity : ComponentActivity() {
 }
 
 @OptIn(UnstableApi::class)
+@kotlin.OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlayerScreen(model: PlayerModel, showBars: (Boolean) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val state = model.state
     var controls by remember { mutableStateOf(true) }
     LaunchedEffect(controls) { showBars(controls) }
+    // 단추가 나타날 때마다 자리가 바뀌지 않도록, 시스템 바가 숨어 있을 때도 그 크기만큼 비워 둔다.
+    val margins = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout).asPaddingValues()
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
 
     fun openElsewhere(address: String, name: String) {
         val intent = Intent(Intent.ACTION_VIEW).setDataAndType(address.toUri(), MimeTypes.of(name))
@@ -124,6 +137,16 @@ private fun PlayerScreen(model: PlayerModel, showBars: (Boolean) -> Unit, onClos
                 }
             },
             modifier = Modifier.fillMaxSize().testTag("player"),
+            update = { view ->
+                with(density) {
+                    view.findViewById<View>(MediaR.id.exo_controller).setPadding(
+                        margins.calculateLeftPadding(direction).roundToPx(),
+                        0,
+                        margins.calculateRightPadding(direction).roundToPx(),
+                        margins.calculateBottomPadding().roundToPx(),
+                    )
+                }
+            },
             onRelease = { it.player = null },
         )
         when (state) {

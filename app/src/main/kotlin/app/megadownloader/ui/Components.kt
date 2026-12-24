@@ -45,9 +45,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -186,16 +188,19 @@ fun TextDialog(
     label: String? = null,
     help: String? = null,
     keyboard: KeyboardType = KeyboardType.Text,
+    confirm: String = stringResource(R.string.action_save),
     problem: @Composable (String) -> String? = { null },
     onSave: (String) -> Unit,
 ) {
     var value by rememberSaveable { mutableStateOf(initial) }
     val message = problem(value)
+    // 암호에서는 앞뒤의 빈칸도 암호의 일부다.
+    fun save() = onSave(if (keyboard == KeyboardType.Password) value else value.trim())
     FormDialog(
         title = title,
-        confirm = stringResource(R.string.action_save),
+        confirm = confirm,
         onDismiss = onDismiss,
-        onConfirm = { onSave(value.trim()) },
+        onConfirm = ::save,
         enabled = message == null,
     ) {
         if (help != null) Text(help)
@@ -206,7 +211,7 @@ fun TextDialog(
             keyboard = keyboard,
             error = message?.takeIf { value.isNotEmpty() },
             autoFocus = true,
-            onDone = { if (message == null) onSave(value.trim()) },
+            onDone = { if (message == null) save() },
         )
     }
 }
@@ -229,9 +234,17 @@ fun InputField(
     val secret = keyboard == KeyboardType.Password
     var visible by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
+    // 이미 든 값을 고치기 쉽게 커서를 끝에 둔다. 숫자나 암호는 통째로 바꾸는 일이 많으므로 모두 선택해 둔다.
+    var field by remember {
+        val start = if (autoFocus && (secret || keyboard == KeyboardType.Number)) 0 else value.length
+        mutableStateOf(TextFieldValue(value, TextRange(start, value.length)))
+    }
     OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
+        value = if (field.text == value) field else TextFieldValue(value, TextRange(value.length)),
+        onValueChange = {
+            field = it
+            if (it.text != value) onChange(it.text)
+        },
         modifier = modifier.fillMaxWidth().focusRequester(focus),
         enabled = enabled,
         label = label?.let { { Text(it) } },

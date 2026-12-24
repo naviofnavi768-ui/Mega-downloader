@@ -19,6 +19,7 @@
     <string name="action_delete">Delete</string>
     <string name="action_download">Download</string>
     <string name="action_download_again">Download again</string>
+    <string name="action_download_again_help">Keeps the finished file and downloads a new copy</string>
     <string name="action_edit">Edit</string>
     <string name="action_extract">Extract archive</string>
     <string name="action_force">Start now</string>
@@ -36,7 +37,7 @@
     <string name="action_play_online">Play without downloading</string>
     <string name="action_reset">Reset</string>
     <string name="action_restart">Start over</string>
-    <string name="action_restart_help">Discards the partial download. Finished files are kept.</string>
+    <string name="action_restart_help">Discards the partial download</string>
     <string name="action_resume">Resume</string>
     <string name="action_retry">Retry</string>
     <string name="action_retry_now">Retry now</string>
@@ -79,7 +80,7 @@
     <string name="state_collapsed">Collapsed</string>
     <string name="extract_done">Extracted</string>
     <string name="extract_again">Already extracted. Extracts it once more into a new folder.</string>
-    <string name="extract_wrong_password">Wrong archive password</string>
+    <string name="extract_wrong_password">Archive password needed</string>
     <string name="extract_unsupported">Unsupported archive type</string>
     <string name="extract_failed">Extraction failed</string>
 

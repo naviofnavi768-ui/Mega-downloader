@@ -137,9 +137,9 @@ fun ItemDetails(
         }
     }
     if (item.state != ItemState.EXTRACTING && !item.needsInfo) {
-        ClickRow(stringResource(R.string.action_restart), stringResource(R.string.action_restart_help), R.drawable.ic_restart_alt) {
-            close { queue.restart(ids) }
-        }
+        val title = if (item.isFinished) R.string.action_download_again else R.string.action_restart
+        val help = if (item.isFinished) R.string.action_download_again_help else R.string.action_restart_help
+        ClickRow(stringResource(title), stringResource(help), R.drawable.ic_restart_alt) { close { queue.restart(ids) } }
     }
     if (!item.isFinished) {
         val limit = if (item.speedLimitKb > 0) stringResource(R.string.per_second, formatSize(item.speedLimitKb * 1024L)) else null
@@ -192,6 +192,7 @@ fun PackageDetails(
         Text(
             listOf(
                 pluralStringResource(R.plurals.completed_of, totals.count, totals.completed, totals.count),
+                if (totals.failed > 0) pluralStringResource(R.plurals.failed_count, totals.failed, totals.failed) else "",
                 formatSize(totals.size),
                 if (totals.completed < totals.count) LocalContext.current.pace(totals) else "",
             ).filter { it.isNotEmpty() }.joinToString(SEPARATOR),

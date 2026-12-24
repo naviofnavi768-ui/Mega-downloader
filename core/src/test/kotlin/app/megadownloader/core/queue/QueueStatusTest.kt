@@ -33,7 +33,7 @@ class QueueStatusTest {
             item(3, ItemState.QUEUED, size = -1),
         )
         val totals = Totals.of(items, QueueProgress(mapOf(2L to ItemProgress(downloaded = 500, speed = 50))))
-        assertEquals(Totals(count = 3, completed = 1, size = 2000, downloaded = 1500, speed = 50), totals)
+        assertEquals(Totals(count = 3, completed = 1, failed = 0, size = 2000, downloaded = 1500, speed = 50), totals)
         assertEquals(0.75f, totals.fraction)
         assertEquals(10L, totals.secondsLeft)
         assertNull(Totals.of(listOf(item(3, ItemState.QUEUED, size = -1)), QueueProgress()).fraction)

@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import app.megadownloader.BuildConfig
 import app.megadownloader.R
+import app.megadownloader.core.server.MimeTypes
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -145,7 +146,8 @@ class Storage(private val context: Context) {
         private const val EXTERNAL_AUTHORITY = "com.android.externalstorage.documents"
         private const val DOWNLOADS_AUTHORITY = "com.android.providers.downloads.documents"
 
+        /** 시스템이 모르는 동영상 형식(옛 기기의 mkv 등)은 직접 가진 표에서 찾는다. */
         fun mimeType(name: String): String =
-            MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+            MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: MimeTypes.of(name)
     }
 }

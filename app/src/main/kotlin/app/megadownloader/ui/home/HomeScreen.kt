@@ -88,7 +88,8 @@ fun HomeScreen(model: MainViewModel, snackbar: SnackbarHostState) {
             if (home.selection.isEmpty()) {
                 ExtendedFloatingActionButton(
                     text = { Text(stringResource(R.string.add_title)) },
-                    icon = { AppIcon(R.drawable.ic_add, null) },
+                    // 글은 화면 낭독기가 읽지 않게 되어 있어 아이콘에 이름을 붙인다.
+                    icon = { AppIcon(R.drawable.ic_add, stringResource(R.string.add_title)) },
                     onClick = { model.open(Screen.ADD) },
                     modifier = Modifier.testTag("add"),
                     expanded = !list.canScrollBackward,

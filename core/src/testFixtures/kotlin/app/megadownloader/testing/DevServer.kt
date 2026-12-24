@@ -13,6 +13,7 @@ import app.megadownloader.core.settings.Settings
 import app.megadownloader.core.settings.WebRemoteSettings
 import app.megadownloader.core.util.EventLog
 import java.io.File
+import java.io.RandomAccessFile
 import java.net.InetAddress
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
@@ -31,16 +32,30 @@ import net.lingala.zip4j.model.enums.EncryptionMethod
  *     ./gradlew :core:devServer --args="8090 10.0.2.2"
  *
  * 둘째 인자는 앱이 이 서버에 접속할 때 쓰는 주소다. 에뮬레이터에서는 10.0.2.2가 이 컴퓨터를 가리킨다.
- * 셋째 인자로 `web`을 주면 웹 원격 제어 화면도 54322번 포트에 띄운다(비밀번호 `devpassword`).
+ * 그 뒤에 폴더 경로를 주면 그 안의 파일도 받을 수 있게 올린다. 재생을 시험할 동영상 같은 것에 쓴다.
+ * `web`을 주면 웹 원격 제어 화면도 54322번 포트에 띄운다(비밀번호 `devpassword`).
  */
 fun main(args: Array<String>) {
     val port = args.getOrNull(0)?.toInt() ?: 8090
     val mega = FakeMega(port, InetAddress.getByName("0.0.0.0"), args.getOrNull(1) ?: "10.0.2.2")
-    val links = samples(mega)
+    val extras = args.drop(2)
+    val files = extras.flatMap { File(it).listFiles().orEmpty().filter(File::isFile).sorted() }
+    val links = samples(mega) + files.associate { it.name to mega.addFile(it.name, Local(it)) }
     links.forEach { (name, link) -> println("$name=$link") }
-    if (args.getOrNull(2) == "web") startWebRemote(mega, links)
+    if ("web" in extras) startWebRemote(mega, links)
     println("준비됨: ${mega.endpoint}")
     Thread.currentThread().join()
+}
+
+private class Local(file: File) : Content {
+    private val input = RandomAccessFile(file, "r")
+    override val size: Long = input.length()
+
+    @Synchronized
+    override fun read(position: Long, target: ByteArray, offset: Int, length: Int) {
+        input.seek(position)
+        input.readFully(target, offset, length)
+    }
 }
 
 private fun samples(mega: FakeMega): Map<String, String> {

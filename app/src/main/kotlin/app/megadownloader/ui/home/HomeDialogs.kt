@@ -65,6 +65,7 @@ fun Overlays(model: MainViewModel, state: QueueState, progress: State<QueueProgr
             label = stringResource(R.string.archive_password),
             help = stringResource(R.string.archive_password_help),
             keyboard = KeyboardType.Password,
+            confirm = stringResource(R.string.action_extract),
         ) { password ->
             queue.extract(overlay.itemId, password)
             close()

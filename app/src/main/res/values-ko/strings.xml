@@ -19,6 +19,7 @@
     <string name="action_delete">삭제</string>
     <string name="action_download">다운로드</string>
     <string name="action_download_again">다시 받기</string>
+    <string name="action_download_again_help">완성된 파일은 그대로 두고 하나 더 받습니다</string>
     <string name="action_edit">편집</string>
     <string name="action_extract">압축 풀기</string>
     <string name="action_force">지금 바로 받기</string>
@@ -36,7 +37,7 @@
     <string name="action_play_online">받지 않고 재생</string>
     <string name="action_reset">기본값</string>
     <string name="action_restart">처음부터 다시 받기</string>
-    <string name="action_restart_help">받다 만 데이터를 버립니다. 완성된 파일은 지우지 않습니다.</string>
+    <string name="action_restart_help">지금까지 받은 데이터를 버립니다</string>
     <string name="action_resume">이어받기</string>
     <string name="action_retry">다시 시도</string>
     <string name="action_retry_now">지금 다시 시도</string>
@@ -79,7 +80,7 @@
     <string name="state_collapsed">접힘</string>
     <string name="extract_done">압축 풀림</string>
     <string name="extract_again">이미 풀었습니다. 새 폴더에 한 번 더 풉니다.</string>
-    <string name="extract_wrong_password">압축 암호가 맞지 않음</string>
+    <string name="extract_wrong_password">압축 암호를 확인하세요</string>
     <string name="extract_unsupported">지원하지 않는 압축 형식</string>
     <string name="extract_failed">압축을 풀지 못함</string>
 

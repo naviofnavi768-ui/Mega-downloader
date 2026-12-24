@@ -4,6 +4,7 @@ package app.megadownloader.core.queue
 data class Totals(
     val count: Int,
     val completed: Int,
+    val failed: Int,
     val size: Long,
     val downloaded: Long,
     /** 바이트/초. */
@@ -18,19 +19,21 @@ data class Totals(
         fun of(items: Iterable<DownloadItem>, progress: QueueProgress): Totals {
             var count = 0
             var completed = 0
+            var failed = 0
             var size = 0L
             var downloaded = 0L
             var speed = 0L
             for (item in items) {
                 count++
                 if (item.isFinished) completed++
+                if (item.state == ItemState.ERROR) failed++
                 val live = progress.items[item.id]
                 speed += live?.speed ?: 0
                 if (item.size < 0) continue
                 size += item.size
                 downloaded += (if (item.isFinished) item.size else live?.downloaded ?: item.downloaded).coerceAtMost(item.size)
             }
-            return Totals(count, completed, size, downloaded, speed)
+            return Totals(count, completed, failed, size, downloaded, speed)
         }
     }
 }

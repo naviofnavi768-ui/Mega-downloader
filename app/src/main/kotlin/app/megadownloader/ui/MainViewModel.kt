@@ -65,6 +65,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val canGoBack: Boolean get() = screens.size > 1
 
     fun open(screen: Screen) {
+        if (screen == Screen.ADD && formDone) {
+            form = AddForm(this)
+            formDone = false
+        }
         screens.remove(screen)
         screens += screen
     }
@@ -80,17 +84,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var form by mutableStateOf(AddForm(this))
         private set
 
+    /** 닫히는 동안에도 화면이 보이므로 입력한 내용은 다음에 열 때 비운다. */
+    private var formDone = false
+
     /** 공유받았거나 직접 고른 글을 링크 추가 화면에 넣는다. */
     fun addText(text: String) {
-        form.append(text)
         open(Screen.ADD)
+        form.append(text)
     }
 
     /** 추가를 마쳤거나 그만두었다. */
     fun closeForm() {
         screens.remove(Screen.ADD)
         if (screens.isEmpty()) screens += Screen.DOWNLOADS
-        form = AddForm(this)
+        formDone = true
     }
 
     // ---- 클립보드 ----
