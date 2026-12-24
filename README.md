@@ -71,7 +71,7 @@ Windows 프로그램 MegaDownloader 1.8(Andres Soliño 제작)이 하던 일을 
 
 ## 빌드
 
-JDK 17 또는 21과 Android SDK(플랫폼 36)가 필요합니다. Android Studio로 열어도 되고, 명령줄에서는 다음과 같이 합니다.
+JDK 21과 Android SDK(플랫폼 36)가 필요합니다. Android Studio로 열어도 되고, 명령줄에서는 다음과 같이 합니다.
 
 ```bash
 ./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
