@@ -360,7 +360,7 @@ class DownloadQueueTest {
         val queue = newQueue()
         queue.start()
         queue.add(AddRequest(links(mega.addFile("a.bin", Noise(200_000)), mega.addFile("b.bin", Noise(200_000)))))
-        val blocked = queue.await("한도 초과") { it.quotaUntil != null && !it.isBusy }
+        val blocked = queue.await("한도 초과") { it.wakeAt != null && !it.isBusy }
         assertEquals(clock.get() + 3_600_000, blocked.quotaUntil)
         assertEquals(blocked.quotaUntil, blocked.wakeAt)
         assertTrue(blocked.items.all { it.state == ItemState.QUEUED && it.error == null })

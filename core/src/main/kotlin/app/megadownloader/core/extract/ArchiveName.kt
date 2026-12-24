@@ -12,7 +12,10 @@ data class ArchiveName(val type: Type, val key: String, val volume: Int) {
         private val RULES = listOf(
             Rule("^(.+)\\.part([0-9]{1,5})\\.rar$", Type.RAR, ".part.rar") { it.groupValues[2].toInt() },
             Rule("^(.+)\\.rar$", Type.RAR, ".rar") { 0 },
-            Rule("^(.+)\\.r([0-9]{2})$", Type.RAR, ".rar") { it.groupValues[2].toInt() + 1 },
+            // .r00 ~ .r99 다음은 .s00이다. .z는 분할 zip이 쓴다.
+            Rule("^(.+)\\.([r-y])([0-9]{2})$", Type.RAR, ".rar") {
+                (it.groupValues[2].lowercase()[0] - 'r') * 100 + it.groupValues[3].toInt() + 1
+            },
             Rule("^(.+)\\.zip$", Type.ZIP, ".zip") { 0 },
             Rule("^(.+)\\.z([0-9]{2})$", Type.ZIP, ".zip") { it.groupValues[2].toInt() },
             Rule("^(.+)\\.zip\\.([0-9]{3})$", Type.ZIP, ".zip.") { it.groupValues[2].toInt() },

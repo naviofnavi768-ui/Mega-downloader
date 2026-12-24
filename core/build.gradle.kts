@@ -29,10 +29,20 @@ dependencies {
     implementation(libs.xz)
 
     testFixturesImplementation(libs.okhttp.mockwebserver)
+    testFixturesImplementation(libs.zip4j)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+}
+
+tasks.register<JavaExec>("devServer") {
+    group = "verification"
+    description = "앱을 시험할 수 있는 가짜 MEGA 서버를 띄운다."
+    classpath = sourceSets.testFixtures.get().runtimeClasspath
+    mainClass = "app.megadownloader.testing.DevServerKt"
+    environment("LC_ALL", "C.UTF-8")
+    jvmArgs("-Dstdout.encoding=UTF-8")
 }
 
 tasks.test {

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MegaDownloader</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1 data-text="title"></h1>
+  <p id="summary" role="status"></p>
+  <div id="actions" hidden>
+    <button id="toggle" class="primary"></button>
+    <button id="clear" data-text="clear"></button>
+    <button id="logout" data-text="logout"></button>
+  </div>
+</header>
+
+<main>
+  <form id="login" hidden>
+    <label for="password" data-text="password"></label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button class="primary" data-text="login"></button>
+    <p id="login-error" class="error" role="alert"></p>
+  </form>
+
+  <section id="app" hidden>
+    <form id="add">
+      <label for="links" data-text="links"></label>
+      <textarea id="links" rows="3" required></textarea>
+      <div class="row">
+        <input id="name" type="text">
+        <label class="check"><input id="subfolder" type="checkbox" checked> <span data-text="subfolder"></span></label>
+        <label class="check"><input id="start" type="checkbox" checked> <span data-text="startNow"></span></label>
+        <button class="primary" data-text="add"></button>
+      </div>
+      <p id="add-result" role="status"></p>
+    </form>
+    <div id="packages"></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

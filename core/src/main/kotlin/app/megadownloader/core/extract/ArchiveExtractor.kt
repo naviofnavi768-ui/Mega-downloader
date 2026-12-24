@@ -4,18 +4,25 @@ import app.megadownloader.core.queue.ExtractResult
 import app.megadownloader.core.util.FileNames
 import com.github.junrar.Archive
 import com.github.junrar.ArchiveOptions
-import com.github.junrar.exception.CrcErrorException
 import com.github.junrar.exception.InitDeciphererFailedException
+import com.github.junrar.exception.MissingNextVolumeException
 import com.github.junrar.exception.RarException
 import com.github.junrar.exception.UnsupportedDictionarySizeException
 import com.github.junrar.exception.UnsupportedRarEncryptedException
 import com.github.junrar.exception.UnsupportedRarMethodException
 import com.github.junrar.exception.UnsupportedRarVersionException
 import com.github.junrar.exception.WrongPasswordException
+import com.github.junrar.rarfile.BaseBlock
+import com.github.junrar.rarfile.EndArcHeader
 import com.github.junrar.rarfile.FileHeader
+import com.github.junrar.rarfile.rar5.Rar5MainHeader
 import com.github.junrar.rarfile.rar5.Rar5RedirType
+import com.github.junrar.volume.FileVolume
+import com.github.junrar.volume.Volume
+import com.github.junrar.volume.VolumeManager
 import java.io.BufferedInputStream
 import java.io.Closeable
+import java.io.DataInputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -63,7 +70,7 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
         try {
             when (name.type) {
                 ArchiveName.Type.ZIP -> extractZip(archive, password, sink)
-                ArchiveName.Type.RAR -> extractRar(archive, password, sink)
+                ArchiveName.Type.RAR -> extractRar(archive, name, password, sink)
                 ArchiveName.Type.SEVEN_ZIP -> extractSevenZip(archive, name, password, sink)
                 ArchiveName.Type.TAR -> extractTar(archive, sink)
             }
@@ -92,16 +99,25 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
     /** 풀린 파일을 목적지 안에만 쓰고 진행률을 알린다. */
     private class Sink(val destination: File, private val onProgress: (Float) -> Boolean) {
         val files = ArrayList<File>()
-        var total = 0L
         private var written = 0L
+        private var total = 0L
+        private var position = { written }
         private var lastReport = 0L
 
-        fun checkSpace() {
+        /** @param size 풀었을 때의 크기. 진행률은 여기에 견준 쓴 양으로 잰다. */
+        fun begin(size: Long) {
+            total = size
             destination.mkdirs()
             if (!destination.isDirectory) throw IOException("폴더를 만들 수 없음: $destination")
-            if (total > destination.usableSpace) {
-                throw ExtractException(ExtractResult.FAILED, "저장 공간 부족: ${total / 1_048_576}MB 필요")
+            if (size > destination.usableSpace) {
+                throw ExtractException(ExtractResult.FAILED, "저장 공간 부족: ${size / 1_048_576}MB 필요")
             }
+        }
+
+        /** 풀기 전에는 크기를 알 수 없을 때, 압축 파일을 읽은 양으로 진행률을 잰다. */
+        fun begin(compressed: Long, position: () -> Long) {
+            begin(compressed)
+            this.position = position
         }
 
         /** 이름을 단계마다 다듬으므로 `../`나 절대 경로로 목적지를 벗어날 수 없다. */
@@ -119,10 +135,10 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
             files += target
         }
 
-        fun report(done: Long) {
-            if (done - lastReport < REPORT_STEP && done < total) return
-            lastReport = done
-            val fraction = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
+        private fun report() {
+            if (written - lastReport < REPORT_STEP && lastReport > 0) return
+            lastReport = written
+            val fraction = if (total > 0) (position().toFloat() / total).coerceIn(0f, 1f) else 0f
             if (!onProgress(fraction)) throw StoppedException()
         }
 
@@ -139,7 +155,7 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
 
             private fun count(bytes: Int) {
                 written += bytes
-                report(written)
+                report()
             }
         }
     }
@@ -159,8 +175,7 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
                     zip.setPassword(password.toCharArray())
                 }
                 val names = decodeNames(headers.map { it.fileName.toByteArray(Charsets.ISO_8859_1) to it.isFileNameUTF8Encoded })
-                sink.total = headers.sumOf { it.uncompressedSize.coerceAtLeast(0) }
-                sink.checkSpace()
+                sink.begin(headers.sumOf { it.uncompressedSize.coerceAtLeast(0) })
                 headers.forEachIndexed { index, header ->
                     if (header.isDirectory) {
                         sink.directory(names[index])
@@ -190,40 +205,99 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
 
     // ---- rar ----
 
-    private fun extractRar(archive: File, password: String, sink: Sink) {
+    private fun extractRar(archive: File, name: ArchiveName, password: String, sink: Sink) {
         val options = ArchiveOptions.builder()
             .maxDictionarySize(memoryLimit)
             .apply { if (password.isNotEmpty()) password(password) }
             .build()
+        val volumes = RarVolumes(archive, name)
+        var encrypted = hasEncryptedRar4Headers(archive)
         try {
-            Archive(archive, options).use { rar ->
-                val headers = rar.fileHeaders
-                val encrypted = headers.any { it.isEncrypted } || (headers.isEmpty() && rar.isEncrypted)
-                if (encrypted && password.isEmpty()) throw ExtractException(ExtractResult.WRONG_PASSWORD, "암호가 필요함")
-                if (headers.isEmpty()) throw ExtractException(ExtractResult.FAILED, "비어 있거나 손상된 rar")
-                sink.total = headers.sumOf { if (it.isUnpSizeUnknown) 0 else it.fullUnpackSize.coerceAtLeast(0) }
-                sink.checkSpace()
-                try {
-                    headers.forEach { extractRarEntry(rar, it, sink) }
-                } catch (e: CrcErrorException) {
-                    // RAR4에는 암호 확인 값이 없어 틀린 암호가 CRC 오류로 나타난다.
-                    throw ExtractException(if (encrypted) ExtractResult.WRONG_PASSWORD else ExtractResult.FAILED, e.message, e)
+            Archive(volumes, options).use { rar ->
+                sink.begin(volumes.size) { volumes.finished + rar.channel.position }
+                var found = false
+                while (true) {
+                    // 목록에는 지금 열린 볼륨의 항목만 있다. 두 볼륨에 걸친 파일을 풀면 라이브러리가 다음 볼륨으로
+                    // 넘어가지만, 파일이 볼륨 끝에서 딱 끝났으면 직접 넘겨야 그 뒤의 파일을 놓치지 않는다.
+                    val header = rar.nextFileHeader()
+                    if (header == null) {
+                        if (!rar.continuesInNextVolume()) break
+                        rar.volume = volumes.nextVolume(rar, rar.volume)
+                        continue
+                    }
+                    found = true
+                    if (header.isSplitBefore) continue
+                    if (header.isEncrypted) {
+                        encrypted = true
+                        if (password.isEmpty()) throw ExtractException(ExtractResult.WRONG_PASSWORD, "암호가 필요함")
+                    }
+                    extractRarEntry(rar, header, sink)
+                }
+                if (!found && encrypted) throw ExtractException(ExtractResult.WRONG_PASSWORD, "목록을 풀 수 없음")
+                if (!found || rar.headerFailures.any { it.isTerminal }) {
+                    throw ExtractException(ExtractResult.FAILED, "비어 있거나 손상된 rar")
                 }
             }
         } catch (e: RarException) {
+            // 파일을 쓰다가 난 오류나 중단 요청도 이 예외로 감싸여 나온다.
+            val causes = generateSequence<Throwable>(e) { it.cause }
+            causes.firstOrNull { it is StoppedException || it is ExtractException || it is OutOfMemoryError }?.let { throw it }
             throw ExtractException(
-                when (e) {
-                    is WrongPasswordException, is InitDeciphererFailedException -> ExtractResult.WRONG_PASSWORD
-                    is UnsupportedRarEncryptedException ->
+                when {
+                    e is WrongPasswordException || e is InitDeciphererFailedException -> ExtractResult.WRONG_PASSWORD
+                    e is UnsupportedRarEncryptedException ->
                         if (password.isEmpty()) ExtractResult.WRONG_PASSWORD else ExtractResult.UNSUPPORTED
-                    is UnsupportedRarVersionException, is UnsupportedRarMethodException,
-                    is UnsupportedDictionarySizeException -> ExtractResult.UNSUPPORTED
+                    e is UnsupportedRarVersionException || e is UnsupportedRarMethodException ||
+                        e is UnsupportedDictionarySizeException -> ExtractResult.UNSUPPORTED
+                    e is MissingNextVolumeException || causes.any { it is IOException } -> ExtractResult.FAILED
+                    // RAR4에는 암호 확인 값이 없어, 암호가 틀리면 손상된 파일처럼 보인다.
+                    encrypted -> ExtractResult.WRONG_PASSWORD
                     else -> ExtractResult.FAILED
                 },
-                e.message ?: e.javaClass.simpleName,
+                causes.mapNotNull { it.message }.lastOrNull() ?: e.javaClass.simpleName,
                 e,
             )
         }
+    }
+
+    /** 다음 분할 파일을 이름의 번호로 찾는다. 대소문자나 자릿수가 달라도 괜찮다. */
+    private class RarVolumes(private val first: File, private val name: ArchiveName) : VolumeManager {
+        private val files = volumesOf(first, name)
+        private var number = name.volume
+
+        val size: Long = if (files.size > 1) files.values.sumOf { it.length() } else first.length()
+
+        /** 다 읽은 볼륨들의 크기. */
+        var finished = 0L
+            private set
+
+        override fun nextVolume(archive: Archive, lastVolume: Volume?): Volume {
+            if (lastVolume == null) return FileVolume(archive, first)
+            finished += lastVolume.length
+            number++
+            val next = files[number]
+                ?: throw ExtractException(ExtractResult.FAILED, "분할 파일 ${number - name.volume + 1}번이 없음")
+            return FileVolume(archive, next)
+        }
+    }
+
+    private fun Archive.continuesInNextVolume(): Boolean = headers.any { block ->
+        when (block) {
+            is Rar5MainHeader -> block.isNextVolume
+            is EndArcHeader -> block.flags.toInt() and BaseBlock.EARC_NEXT_VOLUME.toInt() != 0
+            else -> false
+        }
+    }
+
+    /** RAR4는 목록까지 암호화하면 암호 없이는 아무것도 읽지 못해, 손상된 파일과 구분하려면 직접 봐야 한다. */
+    private fun hasEncryptedRar4Headers(archive: File): Boolean {
+        val head = ByteArray(12)
+        if (archive.length() < head.size) return false
+        DataInputStream(FileInputStream(archive)).use { it.readFully(head) }
+        // 서명 7바이트, CRC 2바이트, 종류 1바이트, 플래그 2바이트(리틀 엔디언)
+        val signature = byteArrayOf(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x00)
+        return head.copyOf(7).contentEquals(signature) && head[9].toInt() == 0x73 &&
+            head[10].toInt() and BaseBlock.MHD_PASSWORD.toInt() != 0
     }
 
     private fun extractRarEntry(rar: Archive, header: FileHeader, sink: Sink) {
@@ -252,8 +326,7 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
                     .setMaxMemoryLimitKiB(memoryLimitKb)
                     .apply { if (password.isNotEmpty()) setPassword(password.toCharArray()) }
                     .get().use { sevenZip ->
-                        sink.total = sevenZip.entries.sumOf { if (it.hasStream()) it.size.coerceAtLeast(0) else 0 }
-                        sink.checkSpace()
+                        sink.begin(sevenZip.entries.sumOf { if (it.hasStream()) it.size.coerceAtLeast(0) else 0 })
                         while (true) {
                             val entry = sevenZip.nextEntry ?: break
                             // 7z는 이름을 비워 둘 수 있고, 그때는 압축 파일 이름을 쓰는 것이 관례다.
@@ -296,21 +369,18 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
 
     private fun openVolumes(archive: File, name: ArchiveName): SeekableByteChannel {
         if (name.volume == 0) return FileInputStream(archive).channel
-        val volumes = archive.parentFile?.listFiles().orEmpty()
-            .mapNotNull { file -> ArchiveName.of(file.name)?.takeIf { it.key == name.key }?.let { it.volume to file } }
-            .sortedBy { it.first }
-        volumes.forEachIndexed { index, (volume, _) ->
-            if (volume != index + 1) throw ExtractException(ExtractResult.FAILED, "분할 파일 ${index + 1}번이 없음")
+        val volumes = volumesOf(archive, name)
+        for (number in 1..(volumes.keys.maxOrNull() ?: 1)) {
+            if (number !in volumes) throw ExtractException(ExtractResult.FAILED, "분할 파일 ${number}번이 없음")
         }
-        return MultiReadOnlySeekableByteChannel.forFiles(*volumes.map { it.second }.toTypedArray())
+        return MultiReadOnlySeekableByteChannel.forFiles(*volumes.toSortedMap().values.toTypedArray())
     }
 
     // ---- tar ----
 
     private fun extractTar(archive: File, sink: Sink) {
-        sink.total = archive.length()
-        sink.checkSpace()
         val counter = CountingInputStream(FileInputStream(archive))
+        sink.begin(archive.length()) { counter.count }
         val lower = archive.name.lowercase()
         val raw = BufferedInputStream(counter, BUFFER)
         openTar(lower, raw).use { tar ->
@@ -325,8 +395,6 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
                                 val read = tar.read(buffer)
                                 if (read < 0) break
                                 output.write(buffer, 0, read)
-                                // 압축을 풀기 전 크기를 미리 알 수 없어 읽은 양을 기준으로 삼는다.
-                                sink.report(counter.count)
                             }
                         }
                 }
@@ -356,6 +424,12 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
         const val BUFFER = 64 * 1024
         const val REPORT_STEP = 1L shl 20
 
+        /** 같은 폴더에 있는 분할 파일들을 번호로 찾는다. */
+        private fun volumesOf(archive: File, name: ArchiveName): Map<Int, File> =
+            archive.absoluteFile.parentFile?.listFiles().orEmpty()
+                .mapNotNull { file -> ArchiveName.of(file.name)?.takeIf { it.key == name.key }?.let { it.volume to file } }
+                .toMap() + (name.volume to archive)
+
         private val LEGACY_CHARSETS = listOf("x-windows-949", "EUC-KR", "Shift_JIS", "GBK")
             .mapNotNull { runCatching { Charset.forName(it) }.getOrNull() }
 
@@ -364,11 +438,13 @@ class ArchiveExtractor(private val memoryLimit: Long = Runtime.getRuntime().maxM
          * 모든 이름을 무리 없이 풀 수 있는 옛 한글·한자 문자 집합을 고른다.
          */
         fun decodeNames(names: List<Pair<ByteArray, Boolean>>): List<String> {
-            val unmarked = names.filter { !it.second }.map { it.first }
+            // UTF-8이라고 잘못 표시한 압축 프로그램도 있다.
+            val marked = names.map { (bytes, utf8) -> utf8 && decodeStrict(bytes, Charsets.UTF_8) != null }
+            val unmarked = names.filterIndexed { index, _ -> !marked[index] }.map { it.first }
             val charset = (listOf(Charsets.UTF_8) + LEGACY_CHARSETS)
                 .firstOrNull { candidate -> unmarked.all { decodeStrict(it, candidate) != null } }
                 ?: Charsets.ISO_8859_1
-            return names.map { (bytes, utf8) -> String(bytes, if (utf8) Charsets.UTF_8 else charset) }
+            return names.mapIndexed { index, (bytes, _) -> String(bytes, if (marked[index]) Charsets.UTF_8 else charset) }
         }
 
         private fun decodeStrict(bytes: ByteArray, charset: Charset): String? = try {

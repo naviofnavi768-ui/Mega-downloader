@@ -25,9 +25,8 @@ data class ElcAccount(
 @Serializable
 data class StreamingSettings(
     val port: Int = 54321,
-    /** 같은 네트워크의 다른 기기에서도 재생할 수 있게 한다. 이때는 암호가 있어야 한다. */
+    /** 같은 네트워크의 다른 기기에서도 재생할 수 있게 한다. 재생 주소를 모르면 접근할 수 없다. */
     val allowLan: Boolean = false,
-    val password: String = "",
 )
 
 @Serializable
@@ -36,7 +35,7 @@ data class WebRemoteSettings(
     val port: Int = 54322,
     val password: String = "",
     /** 이 시간 동안 조작이 없으면 다시 로그인해야 한다. 0이면 만료되지 않는다. */
-    val sessionMinutes: Int = 5,
+    val sessionMinutes: Int = 30,
 )
 
 @Serializable
@@ -51,10 +50,14 @@ data class Settings(
     val connectionsPerFile: Int = 3,
     /** 전체 속도 제한(KB/s). 0이면 제한하지 않는다. */
     val speedLimitKb: Int = 0,
+    /** 앱을 열었을 때 지난번에 받던 것을 이어서 받는다. */
     val startOnLaunch: Boolean = true,
+    /** 받던 중에 기기가 재시작되면 켜진 뒤 이어서 받는다. */
+    val resumeAfterBoot: Boolean = true,
     val wifiOnly: Boolean = false,
     val verifyIntegrity: Boolean = true,
     val retryErrors: Boolean = true,
+    /** 재시도 간격은 1분에서 시작해 두 배씩 늘어나며, 이 값을 넘지 않는다. */
     val retryMinutes: Int = 15,
     val watchClipboard: Boolean = true,
     val extractByDefault: Boolean = false,
@@ -76,7 +79,7 @@ data class Settings(
         streaming = streaming.copy(port = streaming.port.takeIf { it in PORTS } ?: 54321),
         web = web.copy(
             port = web.port.takeIf { it in PORTS } ?: 54322,
-            sessionMinutes = web.sessionMinutes.coerceIn(0, 99),
+            sessionMinutes = web.sessionMinutes.coerceIn(0, 999),
         ),
     )
 
@@ -86,10 +89,9 @@ data class Settings(
         if (streaming.port !in PORTS || web.port !in PORTS) add(Problem.PORT_RANGE)
         if (streaming.port == web.port) add(Problem.PORT_CONFLICT)
         if (web.enabled && web.password.length < MIN_PASSWORD) add(Problem.WEB_PASSWORD)
-        if (streaming.allowLan && streaming.password.length < MIN_PASSWORD) add(Problem.STREAMING_PASSWORD)
     }
 
-    enum class Problem { PROXY, PORT_RANGE, PORT_CONFLICT, WEB_PASSWORD, STREAMING_PASSWORD }
+    enum class Problem { PROXY, PORT_RANGE, PORT_CONFLICT, WEB_PASSWORD }
 
     companion object {
         const val MAX_DOWNLOADS = 10

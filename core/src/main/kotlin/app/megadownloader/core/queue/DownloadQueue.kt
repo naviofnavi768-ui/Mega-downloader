@@ -232,7 +232,13 @@ class DownloadQueue(
         updateItems(ids) { item ->
             when (item.state) {
                 ItemState.QUEUED, ItemState.DOWNLOADING, ItemState.CHECKING, ItemState.ERROR ->
-                    item.copy(state = ItemState.PAUSED, error = null, forced = false)
+                    item.copy(
+                        state = ItemState.PAUSED,
+                        error = null,
+                        forced = false,
+                        // 연결이 다 정리되기 전에도 화면의 받은 양이 되돌아가지 않게 한다.
+                        downloaded = downloads[item.id]?.transfer?.received?.get() ?: item.downloaded,
+                    )
                 else -> item
             }
         }
