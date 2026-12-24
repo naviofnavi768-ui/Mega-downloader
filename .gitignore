@@ -1,0 +1,23 @@
+# Gradle / 빌드 산출물
+.gradle/
+build/
+*.apk
+*.aab
+
+# Android Studio
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 서명 키와 비밀 정보
+*.jks
+*.keystore
+keystore.properties
+
+# Kotlin
+.kotlin/
+
+.DS_Store

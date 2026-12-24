@@ -1,0 +1,39 @@
+package app.megadownloader.core.extract
+
+/** 파일 이름에서 알아낸 압축 종류와 분할 순서. [key]가 같은 파일들은 한 묶음이다. */
+data class ArchiveName(val type: Type, val key: String, val volume: Int) {
+    enum class Type { ZIP, RAR, SEVEN_ZIP, TAR }
+
+    companion object {
+        private class Rule(pattern: String, val type: Type, val suffix: String, val volume: (MatchResult) -> Int) {
+            val regex = Regex(pattern, RegexOption.IGNORE_CASE)
+        }
+
+        private val RULES = listOf(
+            Rule("^(.+)\\.part([0-9]{1,5})\\.rar$", Type.RAR, ".part.rar") { it.groupValues[2].toInt() },
+            Rule("^(.+)\\.rar$", Type.RAR, ".rar") { 0 },
+            Rule("^(.+)\\.r([0-9]{2})$", Type.RAR, ".rar") { it.groupValues[2].toInt() + 1 },
+            Rule("^(.+)\\.zip$", Type.ZIP, ".zip") { 0 },
+            Rule("^(.+)\\.z([0-9]{2})$", Type.ZIP, ".zip") { it.groupValues[2].toInt() },
+            Rule("^(.+)\\.zip\\.([0-9]{3})$", Type.ZIP, ".zip.") { it.groupValues[2].toInt() },
+            Rule("^(.+)\\.7z$", Type.SEVEN_ZIP, ".7z") { 0 },
+            Rule("^(.+)\\.7z\\.([0-9]{3})$", Type.SEVEN_ZIP, ".7z.") { it.groupValues[2].toInt() },
+            Rule("^(.+)\\.(?:tar|tar\\.gz|tgz|tar\\.bz2|tbz2?|tar\\.xz|txz)$", Type.TAR, ".tar") { 0 },
+        )
+
+        /** 풀 수 있는 압축 파일의 이름이 아니면 null. */
+        fun of(fileName: String): ArchiveName? {
+            for (rule in RULES) {
+                val match = rule.regex.find(fileName) ?: continue
+                return ArchiveName(rule.type, match.groupValues[1].lowercase() + rule.suffix, rule.volume(match))
+            }
+            return null
+        }
+
+        /** 압축을 풀어 넣을 폴더 이름. */
+        fun titleOf(fileName: String): String {
+            val match = RULES.firstNotNullOfOrNull { it.regex.find(fileName) }
+            return match?.groupValues?.get(1)?.trim()?.ifEmpty { null } ?: fileName
+        }
+    }
+}
