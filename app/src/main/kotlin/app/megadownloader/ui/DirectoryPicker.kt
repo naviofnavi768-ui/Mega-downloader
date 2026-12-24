@@ -11,7 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import app.megadownloader.R
 import java.io.File
@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun rememberDirectoryPicker(model: MainViewModel, onPicked: (String) -> Unit): () -> Unit {
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val storage = model.container.storage
     // 설정 화면에 다녀오는 사이 프로세스가 다시 만들어져도 고른 폴더를 잊지 않는다.
     var blocked by rememberSaveable { mutableStateOf<String?>(null) }
@@ -34,19 +34,19 @@ fun rememberDirectoryPicker(model: MainViewModel, onPicked: (String) -> Unit): (
         val directory = blocked ?: return@rememberLauncherForActivityResult
         blocked = null
         scope.launch {
-            if (storage.canWrite(File(directory))) onPicked(directory) else model.show(context.getString(R.string.directory_not_writable))
+            if (storage.canWrite(File(directory))) onPicked(directory) else model.show(resources.getString(R.string.directory_not_writable))
         }
     }
     val picker = rememberLauncherForActivityResult(OpenDocumentTree()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val directory = storage.directoryOf(uri)
         if (directory == null) {
-            model.show(context.getString(R.string.directory_unsupported))
+            model.show(resources.getString(R.string.directory_unsupported))
         } else {
             scope.launch {
                 when {
                     storage.canWrite(directory) -> onPicked(directory.path)
-                    storage.fullAccessIntent() == null || storage.hasFullAccess -> model.show(context.getString(R.string.directory_not_writable))
+                    storage.fullAccessIntent() == null || storage.hasFullAccess -> model.show(resources.getString(R.string.directory_not_writable))
                     else -> {
                         blocked = directory.path
                         asking = true
@@ -76,7 +76,7 @@ fun rememberDirectoryPicker(model: MainViewModel, onPicked: (String) -> Unit): (
         try {
             picker.launch(null)
         } catch (_: ActivityNotFoundException) {
-            model.show(context.getString(R.string.directory_no_picker))
+            model.show(resources.getString(R.string.directory_no_picker))
         }
     }
 }

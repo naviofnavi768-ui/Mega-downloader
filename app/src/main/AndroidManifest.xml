@@ -33,6 +33,7 @@
         android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
+        tools:ignore="DataExtractionRules"
         tools:targetApi="tiramisu">
 
         <activity
@@ -60,7 +61,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="mega" />
             </intent-filter>
-            <intent-filter tools:ignore="AppLinkUrlError">
+            <!-- mega.nz는 이 앱의 것이 아니라 자동으로 확인받을 수 없다. 사용자가 설정에서 직접 켜야 한다. -->
+            <intent-filter tools:ignore="AppLinkUrlError,AppLinkWarning">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -68,6 +70,11 @@
                 <data android:host="mega.nz" />
                 <data android:host="mega.co.nz" />
                 <data android:host="mega.app" />
+                <!-- 로그인이나 도움말 같은 다른 페이지는 브라우저에 맡긴다. -->
+                <data android:path="/" />
+                <data android:pathPrefix="/file/" />
+                <data android:pathPrefix="/folder/" />
+                <data android:pathPrefix="/embed" />
             </intent-filter>
         </activity>
 

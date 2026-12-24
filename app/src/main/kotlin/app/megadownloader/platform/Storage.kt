@@ -61,6 +61,8 @@ class Storage(private val context: Context) {
     }
 
     /** 남은 공간. 아직 만들지 않은 폴더면 그 위의 폴더를 본다. */
+    // 시스템이 비워 줄 수 있는 다른 앱의 캐시는 따로 요청해야만 비워지므로 세지 않는다.
+    @SuppressLint("UsableSpace")
     fun freeSpace(directory: File): Long =
         generateSequence(directory) { it.parentFile }.firstOrNull { it.exists() }?.usableSpace ?: 0
 

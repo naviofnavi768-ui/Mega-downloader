@@ -191,7 +191,7 @@ fun PackageDetails(
         if (totals.completed < totals.count) LinearProgressIndicator({ fraction }, Modifier.fillMaxWidth(), drawStopIndicator = {})
         Text(
             listOf(
-                stringResource(R.string.completed_of, totals.completed, totals.count),
+                pluralStringResource(R.plurals.completed_of, totals.count, totals.completed, totals.count),
                 formatSize(totals.size),
                 if (totals.completed < totals.count) LocalContext.current.pace(totals) else "",
             ).filter { it.isNotEmpty() }.joinToString(SEPARATOR),

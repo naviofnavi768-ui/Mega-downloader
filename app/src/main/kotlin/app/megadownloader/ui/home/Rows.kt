@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -127,7 +128,7 @@ fun PackageRow(model: MainViewModel, row: ListRow, progress: State<QueueProgress
                 }
                 Text(
                     listOf(
-                        stringResource(R.string.completed_of, totals.completed, totals.count),
+                        pluralStringResource(R.plurals.completed_of, totals.count, totals.completed, totals.count),
                         if (done) "" else LocalContext.current.pace(totals),
                     ).filter { it.isNotEmpty() }.joinToString(SEPARATOR),
                     style = MaterialTheme.typography.bodySmall,

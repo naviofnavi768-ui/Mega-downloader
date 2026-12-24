@@ -65,7 +65,6 @@
     <string name="duration_seconds">%1$d초</string>
     <string name="duration_long">100일 이상</string>
     <string name="retry_at">%1$s에 다시 시도</string>
-    <string name="completed_of">%2$d개 중 %1$d개 완료</string>
     <string name="free_space">남은 공간 %1$s</string>
 
     <!-- 항목의 상태 -->
@@ -334,6 +333,9 @@
     <string name="about_unrar">RAR 압축 해제 코드는 RAR(WinRAR) 호환 압축 프로그램을 만드는 데 쓸 수 없습니다.</string>
 
     <!-- 개수에 따라 달라지는 글 -->
+    <plurals name="completed_of">
+        <item quantity="other">%2$d개 중 %1$d개 완료</item>
+    </plurals>
     <plurals name="clipboard_found">
         <item quantity="other">클립보드에 MEGA 링크가 %1$d개 있습니다</item>
     </plurals>

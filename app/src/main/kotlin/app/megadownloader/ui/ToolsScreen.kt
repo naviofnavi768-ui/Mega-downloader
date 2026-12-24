@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -51,6 +52,7 @@ private enum class Tool(val label: Int, val help: Int) {
 @Composable
 fun ToolsScreen(model: MainViewModel, snackbar: SnackbarHostState) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val settings by model.container.settings.collectAsStateWithLifecycle()
     var tool by rememberSaveable { mutableStateOf(Tool.ENCODE) }
@@ -73,7 +75,7 @@ fun ToolsScreen(model: MainViewModel, snackbar: SnackbarHostState) {
                 } else {
                     if (links.isEmpty()) "" else model.container.containers.createElc(links, account)
                 }
-                if (output.isEmpty()) problem = context.getString(if (links.isEmpty()) R.string.links_not_found else R.string.tool_nothing)
+                if (output.isEmpty()) problem = resources.getString(if (links.isEmpty()) R.string.links_not_found else R.string.tool_nothing)
             } catch (e: ContainerException) {
                 problem = context.describe(e)
             } finally {

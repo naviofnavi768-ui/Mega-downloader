@@ -13,7 +13,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import app.megadownloader.R
 import app.megadownloader.container
 import app.megadownloader.core.api.MegaException
@@ -47,7 +50,7 @@ sealed interface Effect {
 }
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
-    private val app: Context = application
+    private val app: Application = application
     val container = application.container
     private val storage get() = container.storage
     private val preferences = application.getSharedPreferences("ui", Context.MODE_PRIVATE)
@@ -248,11 +251,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         mutableEffects.trySend(Effect.Launch(intent, failure))
     }
 
-    private companion object {
-        const val CLIP_LABEL = "MegaDownloader"
-        const val LAST_CLIP = "lastClip"
-        const val MAX_TEXT = 500_000
-        const val MAX_FILE = 5 * 1024 * 1024
+    companion object {
+        val Factory = viewModelFactory { initializer { MainViewModel(checkNotNull(this[APPLICATION_KEY])) } }
+
+        private const val CLIP_LABEL = "MegaDownloader"
+        private const val LAST_CLIP = "lastClip"
+        private const val MAX_TEXT = 500_000
+        private const val MAX_FILE = 5 * 1024 * 1024
     }
 }
 

@@ -5,7 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -108,5 +111,9 @@ class PlayerModel(application: Application) : AndroidViewModel(application) {
         player.release()
         servers.viewerClosed()
         app.container.scope.launch { servers.stopIfUnused() }
+    }
+
+    companion object {
+        val Factory = viewModelFactory { initializer { PlayerModel(checkNotNull(this[APPLICATION_KEY])) } }
     }
 }

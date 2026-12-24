@@ -12,7 +12,7 @@ import app.megadownloader.service.Notifications
 import app.megadownloader.ui.theme.AppTheme
 
 class MainActivity : ComponentActivity() {
-    private val model: MainViewModel by viewModels()
+    private val model: MainViewModel by viewModels { MainViewModel.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

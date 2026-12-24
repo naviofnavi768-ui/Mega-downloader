@@ -3,7 +3,6 @@ package app.megadownloader.player
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -59,7 +59,7 @@ import app.megadownloader.ui.theme.AppTheme
 
 /** 다 받지 않고도 동영상과 음악을 재생한다. */
 class PlayerActivity : ComponentActivity() {
-    private val model: PlayerModel by viewModels()
+    private val model: PlayerModel by viewModels { PlayerModel.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,7 +102,7 @@ private fun PlayerScreen(model: PlayerModel, showBars: (Boolean) -> Unit, onClos
     LaunchedEffect(controls) { showBars(controls) }
 
     fun openElsewhere(address: String, name: String) {
-        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(address), MimeTypes.of(name))
+        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(address.toUri(), MimeTypes.of(name))
         try {
             context.startActivity(Intent.createChooser(intent, null))
             model.handOver()

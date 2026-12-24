@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** 앱 전체가 함께 쓰는 객체들. 화면이나 서비스가 없어져도 프로세스가 살아 있는 동안 유지된다. */
-class Container(context: Context) {
+class Container(context: Context, endpoint: String = BuildConfig.MEGA_ENDPOINT) {
     private val app = context.applicationContext
     private val files = app.filesDir
 
@@ -40,8 +40,8 @@ class Container(context: Context) {
     private val http = HttpClients(settings.value.proxy)
     val api = MegaApi(
         client = http::client,
-        endpoint = BuildConfig.MEGA_ENDPOINT,
-        requireHttps = BuildConfig.MEGA_ENDPOINT.startsWith("https:"),
+        endpoint = endpoint,
+        requireHttps = endpoint.startsWith("https:"),
     )
     val containers = ContainerClient(http::client)
     val resolver = LinkResolver(containers) { settings.value.elcAccounts }

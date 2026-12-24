@@ -63,6 +63,7 @@ class DownloadService : LifecycleService() {
         }
     }
 
+    @SuppressLint("InlinedApi") // 종류를 모르는 옛 버전에서는 ServiceCompat이 빼고 부른다.
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         lastStartId = startId

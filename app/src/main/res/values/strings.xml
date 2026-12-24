@@ -65,7 +65,6 @@
     <string name="duration_seconds">%1$ds</string>
     <string name="duration_long">over 100 days</string>
     <string name="retry_at">Retrying at %1$s</string>
-    <string name="completed_of">%1$d of %2$d files</string>
     <string name="free_space">%1$s free</string>
 
     <!-- 항목의 상태 -->
@@ -291,7 +290,7 @@
     <string name="web_failed_help">Another app may be using the port. Try a different one.</string>
     <string name="web_password">Login password</string>
     <string name="web_password_help">You will enter it in the browser.</string>
-    <string name="password_short">Use at least %1$d characters</string>
+    <string name="password_short">Minimum length: %1$d</string>
     <string name="web_session">Log out after</string>
     <string name="web_session_help">Minutes without any action. 0 means never.</string>
     <string name="web_session_never">Never</string>
@@ -334,6 +333,10 @@
     <string name="about_unrar">The RAR extraction code may not be used to develop a RAR (WinRAR) compatible archiver.</string>
 
     <!-- 개수에 따라 달라지는 글 -->
+    <plurals name="completed_of">
+        <item quantity="one">%1$d of %2$d file</item>
+        <item quantity="other">%1$d of %2$d files</item>
+    </plurals>
     <plurals name="clipboard_found">
         <item quantity="one">There is %1$d MEGA link on the clipboard</item>
         <item quantity="other">There are %1$d MEGA links on the clipboard</item>
