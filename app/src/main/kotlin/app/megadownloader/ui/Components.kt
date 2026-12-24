@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
@@ -215,6 +216,9 @@ fun TextDialog(
         )
     }
 }
+
+/** 링크를 넣는 칸의 키보드. 자동 고침이 링크를 망가뜨리지 않게 한다. */
+val LINK_KEYBOARD = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri)
 
 /** 한 줄 입력칸. 비밀번호면 가려 두고 눈 모양 단추로 볼 수 있게 한다. */
 @Composable

@@ -60,6 +60,7 @@ import app.megadownloader.ui.ClickRow
 import app.megadownloader.ui.EmptyState
 import app.megadownloader.ui.FormDialog
 import app.megadownloader.ui.InputField
+import app.megadownloader.ui.LINK_KEYBOARD
 import app.megadownloader.ui.MainViewModel
 import app.megadownloader.ui.home.iconOf
 import kotlinx.coroutines.Dispatchers
@@ -353,6 +354,7 @@ private fun AddEntryDialog(model: MainViewModel, onDismiss: () -> Unit) {
             onValueChange = { text = it },
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.links)) },
+            keyboardOptions = LINK_KEYBOARD,
             minLines = 3,
             maxLines = 8,
         )

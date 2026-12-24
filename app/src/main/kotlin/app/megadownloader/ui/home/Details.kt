@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -212,8 +213,10 @@ fun PackageDetails(
     ClickRow(stringResource(R.string.package_settings), stringResource(R.string.package_settings_help), R.drawable.ic_tune) {
         close { home.overlay = Overlay.EditPackage(pack.id) }
     }
-    ClickRow(stringResource(R.string.action_speed_limit), stringResource(R.string.speed_limit_each), R.drawable.ic_speed) {
-        close { home.overlay = Overlay.SpeedLimit(ids, pack.items.map { it.speedLimitKb }.distinct().singleOrNull() ?: 0) }
+    if (pack.items.any { !it.isFinished }) {
+        ClickRow(stringResource(R.string.action_speed_limit), stringResource(R.string.speed_limit_each), R.drawable.ic_speed) {
+            close { home.overlay = Overlay.SpeedLimit(ids, pack.items.map { it.speedLimitKb }.distinct().singleOrNull() ?: 0) }
+        }
     }
     if (pack.items.any { !it.link.hidden }) {
         ClickRow(stringResource(R.string.action_copy_links), icon = R.drawable.ic_link) { close { model.copyLinks(pack.items) } }
@@ -248,7 +251,11 @@ private fun ErrorCard(error: ItemError) {
             Text(context.describe(error), style = MaterialTheme.typography.titleSmall)
             adviceFor(error.code)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
             error.retryAt?.let { Text(stringResource(R.string.retry_at, context.moment(it)), style = MaterialTheme.typography.bodyMedium) }
-            error.detail?.let { SelectionContainer { Text(it, style = MaterialTheme.typography.bodySmall) } }
+            // 기록에 남는 것과 같은 글이라 한국어로만 되어 있을 수 있다.
+            val korean = LocalConfiguration.current.locales[0].language == "ko"
+            error.detail?.takeIf { korean || it.none { letter -> letter in '가'..'힣' } }?.let {
+                SelectionContainer { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
         }
     }
 }

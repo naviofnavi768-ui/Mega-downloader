@@ -103,6 +103,13 @@ fun HomeScreen(model: MainViewModel, snackbar: SnackbarHostState) {
         } else {
             val direction = LocalLayoutDirection.current
             val rows = rows(state.packages, home)
+            // 목록이 길어도 방금 추가한 것이 보이게 한다.
+            LaunchedEffect(home.reveal, rows) {
+                val index = rows.indexOfFirst { it.pack.id == home.reveal }
+                if (index < 0) return@LaunchedEffect
+                list.scrollToItem(index)
+                home.reveal = null
+            }
             LazyColumn(
                 state = list,
                 modifier = Modifier.fillMaxSize().testTag("list"),

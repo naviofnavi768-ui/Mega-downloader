@@ -26,7 +26,7 @@ enum class ErrorCode(
 open class MegaException(
     val code: ErrorCode,
     /** 로그와 오류 상세에 남길 기술 정보. */
-    detail: String? = null,
+    val detail: String? = null,
     /** 서버가 알려 준, 다시 시도할 수 있을 때까지의 시간(초). */
     val retryAfterSeconds: Long? = null,
     cause: Throwable? = null,

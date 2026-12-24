@@ -5,7 +5,8 @@ data class ArchiveName(val type: Type, val key: String, val volume: Int) {
     enum class Type { ZIP, RAR, SEVEN_ZIP, TAR }
 
     companion object {
-        private class Rule(pattern: String, val type: Type, val suffix: String, val volume: (MatchResult) -> Int) {
+        /** [suffix]는 같은 벌의 파일들을 묶는 키를 만들 때 붙인다. 나뉘는 일이 없는 형식이면 null이고, 파일마다 따로 푼다. */
+        private class Rule(pattern: String, val type: Type, val suffix: String?, val volume: (MatchResult) -> Int) {
             val regex = Regex(pattern, RegexOption.IGNORE_CASE)
         }
 
@@ -21,14 +22,15 @@ data class ArchiveName(val type: Type, val key: String, val volume: Int) {
             Rule("^(.+)\\.zip\\.([0-9]{3})$", Type.ZIP, ".zip.") { it.groupValues[2].toInt() },
             Rule("^(.+)\\.7z$", Type.SEVEN_ZIP, ".7z") { 0 },
             Rule("^(.+)\\.7z\\.([0-9]{3})$", Type.SEVEN_ZIP, ".7z.") { it.groupValues[2].toInt() },
-            Rule("^(.+)\\.(?:tar|tar\\.gz|tgz|tar\\.bz2|tbz2?|tar\\.xz|txz)$", Type.TAR, ".tar") { 0 },
+            Rule("^(.+)\\.(?:tar|tar\\.gz|tgz|tar\\.bz2|tbz2?|tar\\.xz|txz)$", Type.TAR, null) { 0 },
         )
 
         /** 풀 수 있는 압축 파일의 이름이 아니면 null. */
         fun of(fileName: String): ArchiveName? {
             for (rule in RULES) {
                 val match = rule.regex.find(fileName) ?: continue
-                return ArchiveName(rule.type, match.groupValues[1].lowercase() + rule.suffix, rule.volume(match))
+                val key = if (rule.suffix == null) fileName else match.groupValues[1] + rule.suffix
+                return ArchiveName(rule.type, key.lowercase(), rule.volume(match))
             }
             return null
         }

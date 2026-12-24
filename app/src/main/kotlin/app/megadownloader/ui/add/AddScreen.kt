@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -53,7 +52,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,6 +63,7 @@ import app.megadownloader.ui.AppIcon
 import app.megadownloader.ui.BackBar
 import app.megadownloader.ui.FormDialog
 import app.megadownloader.ui.InputField
+import app.megadownloader.ui.LINK_KEYBOARD
 import app.megadownloader.ui.MainViewModel
 import app.megadownloader.ui.SEPARATOR
 import app.megadownloader.ui.SettingRow
@@ -187,7 +186,7 @@ private fun LinkField(form: AddForm) = Column(Modifier.padding(horizontal = 16.d
             Text(problem ?: summary, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         },
         isError = problem != null,
-        keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+        keyboardOptions = LINK_KEYBOARD,
     )
     if (form.found.withoutKey > 0) {
         Text(

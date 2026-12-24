@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -62,8 +63,11 @@ fun ToolsScreen(model: MainViewModel, snackbar: SnackbarHostState) {
     var busy by remember { mutableStateOf(false) }
     var account by remember { mutableStateOf<ElcAccount?>(null) }
     var choosing by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
 
     fun convert() {
+        // 결과가 키보드에 가려지지 않게 한다.
+        keyboard?.hide()
         busy = true
         problem = null
         output = ""
@@ -115,6 +119,7 @@ fun ToolsScreen(model: MainViewModel, snackbar: SnackbarHostState) {
                 label = { Text(stringResource(R.string.links)) },
                 supportingText = problem?.let { { Text(it) } },
                 isError = problem != null,
+                keyboardOptions = LINK_KEYBOARD,
                 minLines = 4,
             )
             if (tool == Tool.ELC) {

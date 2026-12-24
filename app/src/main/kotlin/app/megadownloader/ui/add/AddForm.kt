@@ -100,6 +100,7 @@ class AddForm(private val model: MainViewModel) {
         val request = AddRequest(links, name, directory, subfolder, extract, if (extract) password else "")
         val result = container.queue.add(request)
         if (start && result.added > 0) container.queue.start()
+        model.home.reveal = result.packageId
         model.show(summary(result))
         model.closeForm()
     }

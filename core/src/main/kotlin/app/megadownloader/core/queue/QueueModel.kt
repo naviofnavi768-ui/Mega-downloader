@@ -172,6 +172,6 @@ sealed interface QueueEvent {
     data class FileFailed(val item: DownloadItem) : QueueEvent
     data class QuotaExceeded(val until: Long) : QueueEvent
 
-    /** 받을 것이 더 없다. */
-    data class AllDone(val completed: Int, val failed: Int) : QueueEvent
+    /** 받을 것이 더 없다. [name]은 받은 파일이 하나뿐일 때 그 이름이다. */
+    data class AllDone(val completed: Int, val failed: Int, val name: String?) : QueueEvent
 }

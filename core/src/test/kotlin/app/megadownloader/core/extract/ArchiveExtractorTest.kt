@@ -184,6 +184,9 @@ class ArchiveExtractorTest {
         }
         assertEquals(ArchiveName.of("Movie.part1.rar")?.key, ArchiveName.of("movie.part2.rar")?.key)
         assertEquals(ArchiveName.of("movie.rar")?.key, ArchiveName.of("movie.r05")?.key)
+        // 나뉘지 않는 형식은 이름이 비슷해도 서로 다른 압축 파일이다.
+        val tars = listOf("a.tar", "a.tar.gz", "a.tar.xz", "a.tgz")
+        assertEquals(tars.size, tars.mapTo(HashSet()) { ArchiveName.of(it)?.key }.size)
         for (name in listOf("movie.mkv", "movie.gz", "rar", "photo.001")) assertNull(name, ArchiveName.of(name))
         assertEquals("영화", ArchiveName.titleOf("영화.part1.rar"))
         assertEquals("a", ArchiveName.titleOf("a.tar.xz"))

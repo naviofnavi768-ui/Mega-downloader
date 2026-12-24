@@ -1,5 +1,6 @@
 package app.megadownloader.ui
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -16,6 +17,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 앱을 처음 연 방법에 따라, 앱 아이콘을 눌렀을 때 보던 화면 위에 하나 더 열릴 수 있다. 그러면 보던 화면을 드러낸다.
+        if (savedInstanceState == null && !isTaskRoot && !intent.hasExtra(Intent.EXTRA_TEXT)) return finish()
         container.queue.open(container.settings.value.startOnLaunch)
         if (savedInstanceState == null) receive(intent)
         setContent {
@@ -46,16 +49,25 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) model.checkClipboard()
     }
 
-    /** 다른 앱에서 공유했거나 눌러서 연 링크를 받는다. */
+    /** [LinkActivity]가 넘긴 링크를 받는다. */
     private fun receive(intent: Intent) {
         // 최근 앱 목록에서 다시 열면 예전에 받은 링크가 그대로 다시 온다.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        val text = when (intent.action) {
-            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
-            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
-            Intent.ACTION_VIEW -> intent.dataString
-            else -> null
-        }
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)
         if (!text.isNullOrBlank()) model.addText(text)
+    }
+
+    companion object {
+        /**
+         * 앱 아이콘을 누른 것과 같은 방식으로 앱을 연다. 이미 열려 있으면 보던 화면이 그대로 나온다.
+         * 추가할 [text]가 있으면 메인 화면까지 돌아간다.
+         */
+        fun intent(context: Context, text: String? = null): Intent {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .setClass(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (text == null) return intent
+            return intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(Intent.EXTRA_TEXT, text)
+        }
     }
 }

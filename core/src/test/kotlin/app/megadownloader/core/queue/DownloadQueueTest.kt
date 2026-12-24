@@ -143,7 +143,7 @@ class DownloadQueueTest {
         assertEquals(content.size, item.downloaded)
         withTimeout(5.seconds) { while (events.none { it is QueueEvent.AllDone }) delay(10) }
         assertEquals(1, events.count { it is QueueEvent.FileCompleted })
-        assertEquals(QueueEvent.AllDone(completed = 1, failed = 0), events.last())
+        assertEquals(QueueEvent.AllDone(completed = 1, failed = 0, name = "영화 1편.mkv"), events.last())
         assertFalse(queue.state.value.hasPending)
     }
 
@@ -543,6 +543,20 @@ class DownloadQueueTest {
         assertEquals(listOf("묶음/", "묶음/자료/", "묶음/자료/내용.bin"), tree())
         assertContent(Noise(200_000), File(downloads, "묶음/자료/내용.bin"))
         assertNotNull(events.filterIsInstance<QueueEvent.Extracted>().singleOrNull())
+    }
+
+    @Test
+    fun `extracts every archive when only the extensions differ`() = runBlocking {
+        settings.value = Settings(deleteArchives = true)
+        val archives = listOf("plain.tar.gz", "plain.tar.xz", "plain.zip").associateWith { name ->
+            File(checkNotNull(javaClass.getResource(if (name == "plain.zip") "/archives/cp949.zip" else "/archives/$name")).toURI())
+        }
+        val queue = newQueue()
+        queue.start()
+        queue.add(AddRequest(links(*archives.map { (name, file) -> mega.addFile(name, Bytes(file.readBytes())) }.toTypedArray()), name = "묶음", extract = true))
+        queue.await("모두 풀림") { state -> state.items.any() && state.items.all { it.extraction == ExtractResult.DONE } }
+        queue.flush()
+        assertEquals(listOf("plain", "plain (2)", "plain (3)"), File(downloads, "묶음").list().orEmpty().sorted())
     }
 
     @Test

@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
@@ -26,11 +27,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import app.megadownloader.core.link.LinkParser
+import app.megadownloader.core.queue.AddRequest
 import app.megadownloader.core.queue.ItemState
 import app.megadownloader.testing.FakeMega
 import app.megadownloader.testing.Noise
 import app.megadownloader.ui.MainActivity
 import java.io.File
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -66,11 +70,12 @@ class AppFlowTest {
         mega.close()
     }
 
-    private fun launch(intent: Intent = Intent(app, MainActivity::class.java)) {
-        scenario = ActivityScenario.launch(intent.setClass(app, MainActivity::class.java))
+    private fun launch(intent: Intent = MainActivity.intent(app)) {
+        scenario = ActivityScenario.launch(intent)
     }
 
-    private fun share(text: String) = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    /** 다른 앱에서 [text]를 공유하면 LinkActivity가 보내는 것. */
+    private fun share(text: String) = MainActivity.intent(app, text)
 
     private fun waitUntil(what: String, condition: () -> Boolean) = try {
         // Robolectric에서는 누가 시켜야만 메인 스레드의 일이 진행된다.
@@ -115,6 +120,28 @@ class AppFlowTest {
         launch(share("https://mega.nz/file/AbCdEfGh#" + "A".repeat(43)))
         compose.onNodeWithTag("links").assertExists()
         waitFor("파일 1개")
+    }
+
+    @Test
+    fun `says that a link is already in the list`() {
+        val link = mega.addFile("문서.bin", Noise(1000))
+        runBlocking { app.container.queue.add(AddRequest(listOf(LinkParser.parseOne(link)!!))) }
+        launch(share(link))
+        waitFor("파일 1개")
+        compose.onNodeWithTag("submit").performClick()
+        waitFor("이미 목록에 있는 링크 1개는 넣지 않았습니다")
+        compose.onNodeWithTag("list").assertExists()
+        assertEquals(1, app.container.queue.state.value.items.count())
+    }
+
+    @Test
+    fun `scrolls to what was just added`() {
+        val links = List(20) { LinkParser.parseOne(mega.addFile("파일 $it.bin", Noise(1000)))!! }
+        runBlocking { app.container.queue.add(AddRequest(links)) }
+        launch(share(mega.addFile("새 문서.bin", Noise(1000))))
+        waitFor("파일 1개")
+        compose.onNodeWithTag("submit").performClick()
+        waitFor("새 문서.bin").assertIsDisplayed()
     }
 
     @Test

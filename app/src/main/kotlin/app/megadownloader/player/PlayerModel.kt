@@ -51,15 +51,19 @@ class PlayerModel(application: Application) : AndroidViewModel(application) {
     var state by mutableStateOf<PlayerState>(PlayerState.Loading)
         private set
 
+    private val listener = object : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+            // 화면이 사라질 때 느린 기기의 디코더가 제때 놓아주지 못한 것이다. 다시 준비하면 그 자리에서 이어진다.
+            if (error.errorCode == PlaybackException.ERROR_CODE_TIMEOUT) return player.prepare()
+            app.container.log.error("재생할 수 없음: ${error.errorCodeName}")
+            val source = state as? PlayerState.Ready
+            state = PlayerState.Failed(app.getString(R.string.play_failed), source)
+        }
+    }
+
     init {
         servers.viewerOpened()
-        player.addListener(object : Player.Listener {
-            override fun onPlayerError(error: PlaybackException) {
-                app.container.log.error("재생할 수 없음: ${error.errorCodeName}")
-                val source = state as? PlayerState.Ready
-                state = PlayerState.Failed(app.getString(R.string.play_failed), source)
-            }
-        })
+        player.addListener(listener)
     }
 
     fun open(link: String) {
@@ -108,6 +112,7 @@ class PlayerModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        player.removeListener(listener)
         player.release()
         servers.viewerClosed()
         app.container.scope.launch { servers.stopIfUnused() }

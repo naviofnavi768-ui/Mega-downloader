@@ -20,6 +20,9 @@ sealed interface Overlay {
 class HomeState {
     var overlay by mutableStateOf<Overlay?>(null)
 
+    /** 방금 추가해서 화면에 보여 줘야 하는 묶음. */
+    var reveal by mutableStateOf<Long?>(null)
+
     /** 길게 눌러 고른 항목들. 비어 있지 않으면 선택 모드다. */
     var selection by mutableStateOf(emptySet<Long>())
         private set

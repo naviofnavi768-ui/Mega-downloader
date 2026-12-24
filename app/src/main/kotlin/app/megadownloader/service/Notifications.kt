@@ -6,7 +6,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import app.megadownloader.R
@@ -121,7 +120,7 @@ object Notifications {
 
     fun showFinished(context: Context, event: QueueEvent.AllDone) = with(context.resources) {
         val parts = listOfNotNull(
-            event.completed.takeIf { it > 0 }?.let { getQuantityString(R.plurals.finished_count, it, it) },
+            event.name ?: event.completed.takeIf { it > 0 }?.let { getQuantityString(R.plurals.finished_count, it, it) },
             event.failed.takeIf { it > 0 }?.let { getQuantityString(R.plurals.failed_count, it, it) },
         )
         show(
@@ -148,7 +147,7 @@ object Notifications {
         .setSmallIcon(R.drawable.ic_notification)
         .setColor(context.getColor(R.color.brand))
         .setContentIntent(
-            PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE),
+            PendingIntent.getActivity(context, 0, MainActivity.intent(context), PendingIntent.FLAG_IMMUTABLE),
         )
 
     private fun NotificationCompat.Builder.addAction(context: Context, action: String): NotificationCompat.Builder {

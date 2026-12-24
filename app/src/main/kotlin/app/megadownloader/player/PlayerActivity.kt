@@ -138,11 +138,13 @@ private fun PlayerScreen(model: PlayerModel, showBars: (Boolean) -> Unit, onClos
             },
             modifier = Modifier.fillMaxSize().testTag("player"),
             update = { view ->
+                // 한쪽만 비우면 재생 단추가 화면 가운데에서 벗어난다.
+                val side = maxOf(margins.calculateLeftPadding(direction), margins.calculateRightPadding(direction))
                 with(density) {
                     view.findViewById<View>(MediaR.id.exo_controller).setPadding(
-                        margins.calculateLeftPadding(direction).roundToPx(),
-                        0,
-                        margins.calculateRightPadding(direction).roundToPx(),
+                        side.roundToPx(),
+                        margins.calculateBottomPadding().roundToPx(),
+                        side.roundToPx(),
                         margins.calculateBottomPadding().roundToPx(),
                     )
                 }

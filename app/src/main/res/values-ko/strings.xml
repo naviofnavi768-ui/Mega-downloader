@@ -344,7 +344,7 @@
         <item quantity="other">연결 %1$d개</item>
     </plurals>
     <plurals name="delete_files">
-        <item quantity="other">완성된 파일 %1$d개도 저장소에서 삭제</item>
+        <item quantity="other">완성된 파일 %1$d개도 함께 삭제</item>
     </plurals>
     <plurals name="delete_items">
         <item quantity="other">항목 %1$d개</item>

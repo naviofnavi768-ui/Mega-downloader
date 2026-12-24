@@ -116,7 +116,7 @@ class DownloadQueue(
     private val extraction = Mutex()
 
     private var online = false
-    private var completedInRun = 0
+    private val completedInRun = ArrayList<String>()
     private var failedInRun = 0
     private var wasWorking = false
 
@@ -457,11 +457,11 @@ class DownloadQueue(
         val working = downloads.isNotEmpty() || extractions.isNotEmpty() || current.hasPending
         // 사용자가 전체를 멈춘 것은 "모두 끝남"이 아니다.
         val nothingLeft = current.items.none { it.state == ItemState.QUEUED }
-        if (wasWorking && !working && nothingLeft && completedInRun + failedInRun > 0) {
-            mutableEvents.tryEmit(QueueEvent.AllDone(completedInRun, failedInRun))
+        if (wasWorking && !working && nothingLeft && completedInRun.size + failedInRun > 0) {
+            mutableEvents.tryEmit(QueueEvent.AllDone(completedInRun.size, failedInRun, completedInRun.singleOrNull()))
         }
         if (!working) {
-            completedInRun = 0
+            completedInRun.clear()
             failedInRun = 0
         }
         wasWorking = working
@@ -683,7 +683,7 @@ class DownloadQueue(
             }
         }
         currentCoroutineContext().ensureActive()
-        if (mac == null || !mac.contentEquals(key.metaMac)) throw MegaException(ErrorCode.INTEGRITY, "MAC 불일치")
+        if (mac == null || !mac.contentEquals(key.metaMac)) throw MegaException(ErrorCode.INTEGRITY)
     }
 
     /** 이름을 바꾸고 나면 취소되더라도 결과를 버리지 않는다. */
@@ -732,7 +732,7 @@ class DownloadQueue(
             )
         }
         val item = mutableState.value.item(id) ?: return
-        completedInRun++
+        completedInRun += file.name
         log.info("완료: ${file.name}")
         mutableEvents.tryEmit(QueueEvent.FileCompleted(item, file.path))
         if (mutableState.value.packageOf(id)?.extract == true) extractIfReady(id)
@@ -763,9 +763,9 @@ class DownloadQueue(
             null
         }
         updateItem(id) {
-            it.copy(state = ItemState.ERROR, error = ItemError(error.code, error.message, retryAt), failures = failures)
+            it.copy(state = ItemState.ERROR, error = ItemError(error.code, error.detail, retryAt), failures = failures)
         }
-        log.error("${item.displayName}: ${error.code} ${error.message.orEmpty()}")
+        log.error("${item.displayName}: ${error.code}" + error.detail?.let { " ($it)" }.orEmpty())
         if (retryAt == null) {
             failedInRun++
             mutableState.value.item(id)?.let { mutableEvents.tryEmit(QueueEvent.FileFailed(it)) }
