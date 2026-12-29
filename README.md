@@ -2,7 +2,7 @@
 
 Windows 프로그램 MegaDownloader 1.8(Andres Soliño 제작)이 하던 일을 안드로이드에서 할 수 있게 새로 만든 앱입니다. MEGA 공개 링크를 받아 저장하고, 다 받지 않고도 재생합니다.
 
-**[설치 파일(APK) 내려받기](https://github.com/naviofnavi768-ui/Mega-downloader/releases/latest)**
+**[설치 파일(APK) 내려받기](https://github.com/naviofnavi768-ui/Mega-downloader/releases)**
 
 - **안드로이드 8.0 이상**에서 동작합니다. 화면은 한국어와 영어를 지원합니다.
 - 원본의 코드는 쓰지 않았습니다. 비공식 앱이며 MEGA나 원본 제작자와 관련이 없습니다.
