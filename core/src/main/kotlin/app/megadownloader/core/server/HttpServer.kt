@@ -72,16 +72,20 @@ class HttpServer(
         Thread(task, "$name-${threadNumber.incrementAndGet()}").apply { isDaemon = true }
     }
 
+    private val acceptor = Thread({ accept() }, "$name-accept").apply { isDaemon = true }
+
     val port: Int get() = socket.localPort
 
     init {
-        Thread({ accept() }, "$name-accept").apply { isDaemon = true }.start()
+        acceptor.start()
     }
 
     override fun close() {
         socket.close()
         clients.forEach { it.closeQuietly() }
         pool.shutdown()
+        // 접속을 기다리던 스레드가 빠져나와야 포트가 풀린다. 그 전에 같은 포트로 다시 켜면 "이미 사용 중"으로 실패한다.
+        acceptor.join(CLOSE_TIMEOUT_MILLIS)
     }
 
     private fun accept() {
@@ -89,6 +93,7 @@ class HttpServer(
             val client = try {
                 socket.accept()
             } catch (_: IOException) {
+                if (socket.isClosed) return
                 // 열린 파일이 너무 많을 때처럼 곧 풀릴 수 있는 오류에서 CPU를 태우지 않는다.
                 Thread.sleep(100)
                 continue
@@ -204,6 +209,7 @@ class HttpServer(
     companion object {
         private const val MAX_CONNECTIONS = 24
         private const val READ_TIMEOUT_MILLIS = 15_000
+        private const val CLOSE_TIMEOUT_MILLIS = 1000L
         private const val MAX_HEAD = 16 * 1024
         private const val MAX_BODY = 1024L * 1024
         private const val MAX_LOGGED_PATH = 40
