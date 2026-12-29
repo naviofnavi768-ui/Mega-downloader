@@ -2,6 +2,8 @@
 
 Windows 프로그램 MegaDownloader 1.8(Andres Soliño 제작)이 하던 일을 안드로이드에서 할 수 있게 새로 만든 앱입니다. MEGA 공개 링크를 받아 저장하고, 다 받지 않고도 재생합니다.
 
+**[설치 파일(APK) 내려받기](https://github.com/naviofnavi768-ui/Mega-downloader/releases/latest)**
+
 - **안드로이드 8.0 이상**에서 동작합니다. 화면은 한국어와 영어를 지원합니다.
 - 원본의 코드는 쓰지 않았습니다. 비공식 앱이며 MEGA나 원본 제작자와 관련이 없습니다.
 - MEGA 계정으로 로그인하는 기능은 없습니다(원본에도 없습니다).
@@ -77,9 +79,20 @@ JDK 21과 Android SDK(플랫폼 36)가 필요합니다. Android Studio로 열어
 ./gradlew :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
 ```
 
+### GitHub에서 빌드하고 릴리즈 만들기
+
+저장소에 올릴 때마다 GitHub Actions가 시험을 돌리고 APK를 만듭니다. **Actions** 탭에서 실행을 열면 아래쪽 **Artifacts**에서 받을 수 있습니다(GitHub 로그인 필요).
+
+새 버전을 릴리즈로 내려면 다음과 같이 합니다.
+
+1. `app/build.gradle.kts`에서 `versionCode`를 1 올리고 `versionName`을 바꿔 올립니다.
+2. 같은 번호의 태그를 만듭니다. 웹에서는 **Releases → Draft a new release**에서 새 태그(`v1.0.1`)를 적고 게시하면 되고, 명령줄에서는 `git tag v1.0.1 && git push origin v1.0.1`입니다.
+
+시험을 통과하면 릴리즈에 APK가 붙습니다. 태그와 `versionName`이 다르면 멈추고 알려 줍니다.
+
 ### 서명 키
 
-안드로이드는 **같은 키로 서명한 APK로만 업데이트**할 수 있습니다. 키가 없으면 빌드한 컴퓨터의 디버그 키로 서명하므로, 다른 컴퓨터에서 만든 APK로는 업데이트할 수 없고 앱을 지웠다가 다시 설치해야 합니다. 계속 쓸 생각이라면 키를 만들어 두세요.
+안드로이드는 **같은 키로 서명한 APK로만 업데이트**할 수 있습니다. 키가 없으면 빌드한 컴퓨터의 디버그 키로 서명하므로, 다른 컴퓨터에서 만든 APK로는 업데이트할 수 없고 앱을 지웠다가 다시 설치해야 합니다. GitHub에서는 빌드할 때마다 새 컴퓨터를 쓰므로 릴리즈끼리도 업데이트되지 않습니다. 계속 쓸 생각이라면 키를 만들어 두세요.
 
 ```bash
 keytool -genkeypair -keystore release.jks -alias release -keyalg RSA -keysize 4096 -validity 10000
@@ -93,6 +106,13 @@ storePassword=…
 keyAlias=release
 keyPassword=…
 ```
+
+GitHub에서도 이 키로 서명하게 하려면 저장소의 **Settings → Secrets and variables → Actions**에서 비밀 값 두 개를 만듭니다.
+
+| 이름 | 값 |
+| --- | --- |
+| `KEYSTORE_BASE64` | `release.jks`를 base64로 바꾼 글. 맥·리눅스는 `base64 < release.jks`, Windows PowerShell은 `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\release.jks"))` |
+| `KEYSTORE_PROPERTIES` | `keystore.properties`의 내용 그대로 |
 
 ## 시험
 
