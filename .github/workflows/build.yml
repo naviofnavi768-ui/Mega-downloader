@@ -1,16 +1,17 @@
 name: 빌드
 
-# 올릴 때마다 시험하고 APK를 만든다. v1.2.3 같은 태그를 올리면 그 APK로 릴리즈도 만든다.
+# 올릴 때마다 시험하고 APK를 만든다.
+# 기본 브랜치에 올라온 앱 버전(versionName)의 릴리즈가 아직 없으면 태그와 릴리즈도 만든다.
 on:
   push:
     branches: ['**']
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
+  GH_REPO: ${{ github.repository }}
   # 서명 키를 비밀 값으로 넣지 않았으면 빌드할 때마다 새로 만든 임시 키로 서명한다. 넣는 법은 README에 있다.
   HAS_KEY: ${{ secrets.KEYSTORE_BASE64 != '' }}
 
@@ -20,19 +21,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
+      version: ${{ steps.version.outputs.version }}
       apk: ${{ steps.version.outputs.apk }}
+      is_new: ${{ steps.version.outputs.is_new }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: 버전 확인
+      - name: 새 버전인지 확인
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
-          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error file=app/build.gradle.kts::태그는 ${GITHUB_REF_NAME}인데 앱 버전(versionName)은 ${version}입니다. 둘을 맞춰 주세요."
-            exit 1
-          fi
-          echo "apk=MegaDownloader-$version.apk" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" > /dev/null 2>&1; then is_new=false; else is_new=true; fi
+          {
+            echo "version=$version"
+            echo "apk=MegaDownloader-$version.apk"
+            echo "is_new=$is_new"
+          } | tee -a "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v6
         with:
@@ -76,7 +82,7 @@ jobs:
   # 저장소에 쓸 수 있는 권한은 빌드 도구를 돌리지 않는 이 작업에만 준다.
   release:
     name: 릴리즈 만들기
-    if: github.ref_type == 'tag'
+    if: needs.build.outputs.is_new == 'true' && github.ref_name == github.event.repository.default_branch
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -86,20 +92,15 @@ jobs:
         with:
           name: ${{ needs.build.outputs.apk }}
 
-      - name: 릴리즈에 APK 올리기
+      - name: 태그와 릴리즈 만들기
         env:
+          VERSION: ${{ needs.build.outputs.version }}
           APK: ${{ needs.build.outputs.apk }}
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          # 웹에서 릴리즈를 먼저 만들었거나 다시 실행한 경우에는 파일만 바꾼다.
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$APK" --clobber
-            exit
-          fi
-          readme="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md"
+          readme="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/v$VERSION/README.md"
           notes="안드로이드 8.0 이상에서 아래 \`$APK\`를 내려받아 설치하세요. 할 수 있는 일과 확인한 범위는 [README]($readme)에 있습니다."
           if [ "$HAS_KEY" != true ]; then
             notes+=$'\n\n임시 키로 서명한 파일입니다. 이 앱이 이미 설치되어 있으면 지우고 설치해야 합니다. 앱을 지우면 목록과 설정은 사라지고, `Download` 폴더에 받은 파일은 남습니다.'
           fi
-          gh release create "$GITHUB_REF_NAME" "$APK" --verify-tag --title "메가 다운로더 ${GITHUB_REF_NAME#v}" --notes "$notes" --generate-notes
+          gh release create "v$VERSION" "$APK" --target "$GITHUB_SHA" --title "메가 다운로더 $VERSION" --notes "$notes" --generate-notes

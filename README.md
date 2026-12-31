@@ -83,12 +83,7 @@ JDK 21과 Android SDK(플랫폼 36)가 필요합니다. Android Studio로 열어
 
 저장소에 올릴 때마다 GitHub Actions가 시험을 돌리고 APK를 만듭니다. **Actions** 탭에서 실행을 열면 아래쪽 **Artifacts**에서 받을 수 있습니다(GitHub 로그인 필요).
 
-새 버전을 릴리즈로 내려면 다음과 같이 합니다.
-
-1. `app/build.gradle.kts`에서 `versionCode`를 1 올리고 `versionName`을 바꿔 올립니다.
-2. 같은 번호의 태그를 만듭니다. 웹에서는 **Releases → Draft a new release**에서 새 태그(`v1.0.1`)를 적고 게시하면 되고, 명령줄에서는 `git tag v1.0.1 && git push origin v1.0.1`입니다.
-
-시험을 통과하면 릴리즈에 APK가 붙습니다. 태그와 `versionName`이 다르면 멈추고 알려 줍니다.
+새 버전을 내려면 `app/build.gradle.kts`에서 `versionCode`를 1 올리고 `versionName`을 바꿔 기본 브랜치에 올립니다. 시험을 통과하면 그 번호의 태그와 릴리즈가 저절로 만들어집니다. 같은 번호의 릴리즈가 이미 있으면 APK만 만듭니다.
 
 ### 서명 키
 
